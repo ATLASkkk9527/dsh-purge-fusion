@@ -94,3 +94,26 @@ test("parseArgs 支持 --tgz/--profile/--dry-run 与位置参数", () => {
   });
   assert.equal(inst.parseArgs(["/tmp/a.tgz"]).tgz, "/tmp/a.tgz");
 });
+
+test("tgz 自动挑选按 semver 排序：0.27.10 高于 0.27.9，0.10.0 高于 0.9.0", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "inst-tgz2-"));
+  try {
+    for (const v of ["0.27.8", "0.27.9", "0.27.10", "0.26.0", "0.9.0", "0.10.0"]) {
+      fs.writeFileSync(path.join(dir, `${inst.PRODUCT}-${v}.tgz`), v);
+    }
+    fs.writeFileSync(path.join(dir, `${inst.PRODUCT}-0.28.0-rc.1.tgz`), "rc");
+    const picked = inst.pickTgz("", dir);
+    assert.ok(picked.endsWith(`${inst.PRODUCT}-0.28.0-rc.1.tgz`), picked);
+    // 没有 prerelease 时按主版本号比较
+    fs.rmSync(path.join(dir, `${inst.PRODUCT}-0.28.0-rc.1.tgz`));
+    const picked2 = inst.pickTgz("", dir);
+    assert.ok(picked2.endsWith(`${inst.PRODUCT}-0.27.10.tgz`), picked2);
+    // 比较函数单测
+    assert.ok(inst.compareSemver("dsh-purge-fusion-0.27.10.tgz", "dsh-purge-fusion-0.27.9.tgz") > 0);
+    assert.ok(inst.compareSemver("dsh-purge-fusion-0.10.0.tgz", "dsh-purge-fusion-0.9.0.tgz") > 0);
+    assert.equal(inst.compareSemver("dsh-purge-fusion-0.27.10.tgz", "dsh-purge-fusion-0.27.10.tgz"), 0);
+    assert.ok(inst.compareSemver("dsh-purge-fusion-0.28.0.tgz", "dsh-purge-fusion-0.28.0-rc.1.tgz") > 0);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

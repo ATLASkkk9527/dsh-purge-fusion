@@ -1,6 +1,6 @@
 # dsh-purge-fusion — 设计与边界
 
-版本 `0.27.10` · 基线宿主 DSH Desktop `0.2.1-rc.5` · 适配 DSH `0.3.0-rc.2`（npm 宿主与真实桌面版）
+版本 `0.27.13` · 基线宿主 DSH Desktop `0.2.1-rc.5` · 适配 DSH `0.3.0-rc.2`（npm 宿主与真实桌面版）
 
 ---
 

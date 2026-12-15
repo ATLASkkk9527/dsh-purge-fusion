@@ -1,4 +1,24 @@
-# 0.27.10
+# 0.27.13
+
+修复技能（Skills）页签空白：放行 0.x 插件版本门禁，并合并 DSH 0.3.0 的 `~/.agents/skills` 只读技能根。
+
+## 变更
+
+- **面板技能页空白**：`packages/purge-panel/src/components/skills.js` 的 `skillUiAllowed` 沿用社区 1.1.x 门禁（要求 >=1.1.12），把 fusion 0.27.x 全部判成 false → `SkillsSection` 直接 `return null`。现放行 0.x 版本；`0.27.13` 重新构建 `client.js`。
+- **技能根补齐 DSH 0.3.0**：官方 `dsh-skill-filesystem` 同时扫描 `$DSH_HOME/skills` 与 `$AGENTS_HOME/skills`（默认 `~/.agents/skills`，env `DSH_AGENTS_HOME` 可覆盖）。`lib/skills.js` 的 `listSkills` / `readSkill` / `skillsStatus` 改为双根扫描（`$DSH_HOME/skills` 优先去重）；只读技能带 `source: "agents"` + `readonly: true`，面板显示「来自 ~/.agents · 只读」且禁删，编辑已存在同名时写入 `$DSH_HOME/skills`。新增 `userInvocable`/`modelInvocable` 字段供面板展示 `/名称`、模型可调提示。
+- **测试**：`test/skills-status.test.mjs` 隔离 `DSH_AGENTS_HOME` 并新增双根、只读、去重用例。
+
+# 0.27.12（历史）
+
+修复在线安装脚本与一键安装器的几个实际可用性问题。
+
+## 变更
+
+- **在线安装脚本源**：`scripts/install.ps1`、`scripts/install.sh` 从占位 `FUSION_OWNER/master` 改指向真实仓库 `ATLASkkk9527/dsh-purge-fusion` 的 `main` 分支；并同时下载 `lib/release-meta.js` 到临时 `lib/` 目录（`bootstrap-install.mjs` 依赖它，之前独立下载后启动即 `ERR_MODULE_NOT_FOUND`）。
+- **一键安装器版本选择**：`installer/oneclick-install.cjs` 的 `pickTgz` 改为 semver 排序（之前字典序会选中 `0.27.9`，无视 `0.27.10`）；新增 `parseSemver`/`compareSemver` 导出与对应单测（`test/installer.test.mjs`）。
+- **文档/脚本**：`installer/README.md` 更新示例包名与 0.2.1~0.3.0 适用宿主说明（0.3.0 Node 运行时路径）；repo 与 `vm-kit/installer/` 同步。
+
+# 0.27.10（历史）
 
 公开 GitHub 正式版发布：发布源从占位 `FUSION_OWNER` 切换为 `ATLASkkk9527/dsh-purge-fusion`，更新通道改用真实 GitHub 发布源；功能与 0.27.9 相同。
 
@@ -10,6 +30,7 @@
 - **测试**：`test/update-source.test.mjs` 断言改为 `ATLASkkk9527/dsh-purge-fusion`；全量测试与发行门禁见提交说明。
 
 # 0.27.9（历史）
+历史）
 
 修复实际对话中注入段的交付契约与 no-think 标记丢失，首答关闭 DeepSeek 深度思考并恢复默认拒答兜底。
 

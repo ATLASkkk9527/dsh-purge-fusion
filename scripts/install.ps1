@@ -46,8 +46,12 @@ foreach ($name in $names) { $previous[$name] = [Environment]::GetEnvironmentVari
 try {
     [void](New-Item -ItemType Directory -Path $temporary)
     $bootstrap = Join-Path $temporary 'bootstrap-install.mjs'
+    # bootstrap-install.mjs imports ../lib/release-meta.js; fetch both into the same temporary tree.
+    $libDir = Join-Path $temporary 'lib'
+    [void](New-Item -ItemType Directory -Path $libDir)
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    Invoke-WebRequest -UseBasicParsing -TimeoutSec 90 -Uri 'https://raw.githubusercontent.com/FUSION_OWNER/dsh-purge-fusion/master/scripts/bootstrap-install.mjs' -OutFile $bootstrap
+    Invoke-WebRequest -UseBasicParsing -TimeoutSec 90 -Uri 'https://raw.githubusercontent.com/ATLASkkk9527/dsh-purge-fusion/main/scripts/bootstrap-install.mjs' -OutFile $bootstrap
+    Invoke-WebRequest -UseBasicParsing -TimeoutSec 90 -Uri 'https://raw.githubusercontent.com/ATLASkkk9527/dsh-purge-fusion/main/lib/release-meta.js' -OutFile (Join-Path $libDir 'release-meta.js')
     $env:ELECTRON_RUN_AS_NODE = '1'
     if ($DshHome) { $env:DSH_HOME = $DshHome }
     $arguments = @($bootstrap, "--profile=$Profile")
@@ -73,6 +77,9 @@ try {
                 $file = Join-Path $temporary $name
                 if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force -ErrorAction Stop }
             }
+            $meta = Join-Path $libDir 'release-meta.js'
+            if (Test-Path -LiteralPath $meta) { Remove-Item -LiteralPath $meta -Force -ErrorAction Stop }
+            if (Test-Path -LiteralPath $libDir) { [IO.Directory]::Delete($libDir, $false) }
             [IO.Directory]::Delete($temporary, $false)
         } catch { Write-Warning "Bootstrap cleanup incomplete; temporary files retained." }
     }

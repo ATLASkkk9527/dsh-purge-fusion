@@ -9514,6 +9514,8 @@ var zh = {
   "skills.call.model": "\u6A21\u578B\u53EF\u8C03",
   "skills.call.modelOff": "\u6A21\u578B\u4E0D\u53EF\u8C03",
   "skills.call.userOff": "\u4E0D\u53EF /\u540D\u79F0",
+  "skills.source.agents": "\u6765\u81EA ~/.agents \xB7 \u53EA\u8BFB",
+  "skills.readonly.hint": "\u8BE5 Skill \u4F4D\u4E8E\u5171\u4EAB\u76EE\u5F55 $AGENTS_HOME/skills\uFF08~/.agents/skills\uFF09\uFF0C\u9762\u677F\u53EA\u8BFB\uFF1B\u9700\u8981\u4FEE\u6539\u65F6\u7528\u5BFC\u5165/\u65B0\u5EFA\u4FDD\u5B58\u5230 $DSH_HOME/skills\u3002",
   "ph.skill.desc": "description\uFF08\u4F55\u65F6\u7528\uFF09",
   "btn.saveSkill": "\u4FDD\u5B58",
   "need.skill.id": "id \u5FC5\u987B\u662F kebab-case\uFF0C\u4F8B\u5982 code-review",
@@ -9975,6 +9977,8 @@ var en = {
   "skills.call.model": "Model can load",
   "skills.call.modelOff": "Hidden from model",
   "skills.call.userOff": "/name disabled",
+  "skills.source.agents": "From ~/.agents \xB7 read-only",
+  "skills.readonly.hint": "This skill lives in the shared $AGENTS_HOME/skills (~/.agents/skills) directory and is read-only here. Use import/create to save a copy under $DSH_HOME/skills.",
   "ph.skill.desc": "description (when to use)",
   "btn.saveSkill": "Save",
   "need.skill.id": "id must be kebab-case, e.g. code-review",
@@ -13292,6 +13296,7 @@ function skillUiAllowed(d) {
   if (/^1\.1\.11(?:-|$)/.test(ver)) return false;
   const parts = ver.match(/^(\d+)\.(\d+)\.(\d+)/);
   if (!parts) return false;
+  if (+parts[1] === 0) return true;
   if (+parts[1] !== 1) return +parts[1] > 1;
   if (+parts[2] !== 1) return +parts[2] > 1;
   return +parts[3] >= 12;
@@ -13508,6 +13513,7 @@ function SkillsSection() {
             { className: "dshpp-rule-meta" },
             (item.valid ? item.description : t("skills.invalid")) + " \xB7 " + formatSize(item.size)
           ),
+          item.readonly || item.source === "agents" ? h("span", { className: "dshpp-rule-meta" }, t("skills.source.agents")) : null,
           item.valid ? h(
             "span",
             { className: "dshpp-rule-meta" },
@@ -13525,9 +13531,10 @@ function SkillsSection() {
             {
               tiny: true,
               kind: "danger",
-              disabled: busy,
+              disabled: busy || item.readonly,
               onClick: (e) => {
                 e.stopPropagation();
+                if (item.readonly) return;
                 if (!window.confirm(t("confirm.delete.skill", { id: item.id })))
                   return;
                 if (editId === item.id) clearEditor();
@@ -13561,6 +13568,14 @@ function SkillsSection() {
       },
       hostText(t, "skills.hint", hostSurfaceOf())
     ),
+    st && st.skills && st.skills.some((x) => x.readonly) ? h(
+      "p",
+      {
+        className: "dshpp-hint",
+        style: { margin: "0 0 10px", color: "var(--dshpp-mute)", fontSize: 12 }
+      },
+      t("skills.readonly.hint")
+    ) : null,
     st && st.skills_error ? h(
       "p",
       {
@@ -13753,7 +13768,7 @@ function SettingsRoot(props = {}) {
       h(
         "span",
         { className: "dshpp-native-badge" },
-        (true ? "dsh-purge-fusion " : "\u72EC\u7ACB\u754C\u9762 ") + "0.27.10"
+        (true ? "dsh-purge-fusion " : "\u72EC\u7ACB\u754C\u9762 ") + "0.27.13"
       )
     ),
     h(CompatibilityNote, { status: backendStatus }),
@@ -14474,7 +14489,7 @@ function StatusStrip({ info }) {
       "span",
       { className: "dshpp-strip-item" },
       "\u63D2\u4EF6 ",
-      h("b", null, info?.plugin_version || "0.27.10")
+      h("b", null, info?.plugin_version || "0.27.13")
     )
   );
 }
@@ -14513,11 +14528,11 @@ function VersionNotice({ info }) {
     );
   }
   const backend = info?.plugin_version;
-  if (!backend || backend === "0.27.10") return null;
+  if (!backend || backend === "0.27.13") return null;
   return h(
     "p",
     { className: "dshpp-warn", role: "status" },
-    `\u5B98\u65B9\u7248\u672C ${backend}\uFF1B\u754C\u9762 ${"0.27.10"}\u3002\u4E24\u8005\u4E0D\u4E00\u81F4\u65F6\u8BBE\u7F6E\u53EF\u80FD\u4E0D\u751F\u6548\uFF0C\u8BF7\u66F4\u65B0\u5230\u540C\u4E00\u7248\u672C\u540E\u91CD\u542F DSH\u3002`
+    `\u5B98\u65B9\u7248\u672C ${backend}\uFF1B\u754C\u9762 ${"0.27.13"}\u3002\u4E24\u8005\u4E0D\u4E00\u81F4\u65F6\u8BBE\u7F6E\u53EF\u80FD\u4E0D\u751F\u6548\uFF0C\u8BF7\u66F4\u65B0\u5230\u540C\u4E00\u7248\u672C\u540E\u91CD\u542F DSH\u3002`
   );
 }
 function HealthCard({ health, refusal, onOpenProbe, onRepairRuntime, runtimeBusy, runtimeNote }) {
@@ -14733,7 +14748,7 @@ function PurgePage() {
           true ? h(
             "span",
             { className: "dshpp-page-ver" },
-            "dsh-purge-fusion 0.27.10"
+            "dsh-purge-fusion 0.27.13"
           ) : null
         )
       )

@@ -25,6 +25,8 @@ export function skillUiAllowed(d) {
   if (/^1\.1\.11(?:-|$)/.test(ver)) return false;
   const parts = ver.match(/^(\d+)\.(\d+)\.(\d+)/);
   if (!parts) return false;
+  // fusion 0.x 与上游 1.1.12+ 都带技能管理界面；旧门禁只认 1.1.12+ 把 0.27.x 全挡成了空白。
+  if (+parts[1] === 0) return true;
   if (+parts[1] !== 1) return +parts[1] > 1;
   if (+parts[2] !== 1) return +parts[2] > 1;
   return +parts[3] >= 12;
@@ -280,6 +282,9 @@ export function SkillsSection() {
               " · " +
               formatSize(item.size),
           ),
+          item.readonly || item.source === "agents"
+            ? h("span", { className: "dshpp-rule-meta" }, t("skills.source.agents"))
+            : null,
           item.valid
             ? h(
                 "span",
@@ -303,9 +308,10 @@ export function SkillsSection() {
             {
               tiny: true,
               kind: "danger",
-              disabled: busy,
+              disabled: busy || item.readonly,
               onClick: (e) => {
                 e.stopPropagation();
+                if (item.readonly) return;
                 if (!window.confirm(t("confirm.delete.skill", { id: item.id })))
                   return;
                 if (editId === item.id) clearEditor();
@@ -340,6 +346,16 @@ export function SkillsSection() {
       },
       hostText(t, "skills.hint", hostSurfaceOf()),
     ),
+    st && st.skills && st.skills.some((x) => x.readonly)
+      ? h(
+          "p",
+          {
+            className: "dshpp-hint",
+            style: { margin: "0 0 10px", color: "var(--dshpp-mute)", fontSize: 12 },
+          },
+          t("skills.readonly.hint"),
+        )
+      : null,
     st && st.skills_error
       ? h(
           "p",

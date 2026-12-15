@@ -67,6 +67,9 @@ TMP=$(mktemp -d "${TMPDIR:-/tmp}/purge-bootstrap.XXXXXX")
 trap 'rm -rf "$TMP"' 0
 trap 'exit 130' INT
 trap 'exit 143' TERM
-curl -fsSL --connect-timeout 20 --max-time 90 https://raw.githubusercontent.com/FUSION_OWNER/dsh-purge-fusion/master/scripts/bootstrap-install.mjs -o "$TMP/bootstrap-install.mjs"
+mkdir -p "$TMP/lib"
+curl -fsSL --connect-timeout 20 --max-time 90 https://raw.githubusercontent.com/ATLASkkk9527/dsh-purge-fusion/main/scripts/bootstrap-install.mjs -o "$TMP/bootstrap-install.mjs"
+# bootstrap-install.mjs imports ../lib/release-meta.js; fetch both into the same temporary tree.
+curl -fsSL --connect-timeout 20 --max-time 90 https://raw.githubusercontent.com/ATLASkkk9527/dsh-purge-fusion/main/lib/release-meta.js -o "$TMP/lib/release-meta.js"
 if [ -n "${PURGE_VERSION:-}" ]; then set -- "--version=$PURGE_VERSION" "$@"; fi
 ELECTRON_RUN_AS_NODE=1 "$RUNTIME" "$TMP/bootstrap-install.mjs" "$@"

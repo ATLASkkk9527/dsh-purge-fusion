@@ -122,15 +122,49 @@ function pickProfile(home, explicit = "") {
 }
 
 // ── tgz 探测 ───────────────────────────────────────────────
+// semver 比较：0.27.10 > 0.27.9（字典序会错选 0.27.9）。忽略无法解析的版本，回退字典序。
+function parseSemver(name) {
+  const m = new RegExp(`^${PRODUCT}-(\\d+)\\.(\\d+)\\.(\\d+)(?:-([0-9A-Za-z.-]+))?\\.tgz$`).exec(name);
+  if (!m) return null;
+  return { major: +m[1], minor: +m[2], patch: +m[3], pre: m[4] || "" };
+}
+
+function compareSemver(a, b) {
+  const pa = parseSemver(path.basename(a));
+  const pb = parseSemver(path.basename(b));
+  if (!pa || !pb) return String(a).localeCompare(String(b));
+  for (const k of ["major", "minor", "patch"]) {
+    if (pa[k] !== pb[k]) return pa[k] - pb[k];
+  }
+  // 无 prerelease 的正式版高于同版本 prerelease；prerelease 之间按字典序比较
+  if (!pa.pre && pb.pre) return 1;
+  if (pa.pre && !pb.pre) return -1;
+  if (pa.pre === pb.pre) return 0;
+  const as = pa.pre.split("."), bs = pb.pre.split(".");
+  for (let i = 0; i < Math.max(as.length, bs.length); i++) {
+    if (as[i] === undefined) return -1;
+    if (bs[i] === undefined) return 1;
+    const an = /^\d+$/.test(as[i]) ? +as[i] : as[i];
+    const bn = /^\d+$/.test(bs[i]) ? +bs[i] : bs[i];
+    if (an !== bn) return an < bn ? -1 : 1;
+  }
+  return 0;
+}
+
 function pickTgz(explicit, dirs = [__dirname, path.dirname(__dirname)]) {
   if (explicit) return isFile(explicit) ? explicit : "";
   const hits = [];
+  const seen = new Set();
   for (const dir of [].concat(dirs)) {
     for (const d of listDir(dir)) {
-      if (d.isFile() && new RegExp(`^${PRODUCT}-.+\\.tgz$`).test(d.name)) hits.push(path.join(dir, d.name));
+      if (!d.isFile() || !new RegExp(`^${PRODUCT}-.+\\.tgz$`).test(d.name)) continue;
+      const p = path.resolve(dir, d.name);
+      if (seen.has(p)) continue;
+      seen.add(p);
+      hits.push(p);
     }
   }
-  hits.sort();
+  hits.sort(compareSemver);
   return hits.length ? hits[hits.length - 1] : "";
 }
 
@@ -219,7 +253,7 @@ function main(argv = process.argv.slice(2)) {
 
 module.exports = {
   PRODUCT, CLI_REL, dshHomeOf, dshBaseCandidates, resolveLayout, findDsh,
-  listProfiles, profileHasPlugin, pickProfile, pickTgz, installedVersion, parseArgs, main,
+  listProfiles, profileHasPlugin, pickProfile, pickTgz, parseSemver, compareSemver, installedVersion, parseArgs, main,
 };
 
 if (require.main === module) process.exit(main());
