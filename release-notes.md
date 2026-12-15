@@ -1,4 +1,15 @@
-# 0.27.14
+# 0.27.15
+
+修复面板「刷新备份列表」点击后没有任何可见反馈、容易被误认为按钮无效的问题。
+
+## 变更
+
+- **刷新反馈**：`packages/purge-panel/src/components/maintenance.js` 中手动点击「刷新备份列表」成功后显示「备份列表已刷新：共 N 个备份」（列表为空时显示 0 个）；自动/操作后静默刷新不打扰。
+- **测试可用性**：`packages/purge-panel/test/maintenance.test.cjs` 的 esbuild 构建补上 `__RELEASES_URL__`/`__RELEASE_URL__` 定义（此前单跑会报 ReferenceError）,过期的按钮文案「检查社区版更新」更正为「检查更新」,并新增刷新反馈断言；11/11 通过。
+- **验证**：`npm run check:client`、`npm run test:ui` 通过,`client.js` 已重烙。
+
+# 0.27.14（历史）
+
 
 修复面板健康检查的 React key 警告与 selfcheck 单测对开发机已装宿主的环境性依赖。
 

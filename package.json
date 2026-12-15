@@ -1,6 +1,6 @@
 {
   "name": "dsh-purge-fusion",
-  "version": "0.27.14",
+  "version": "0.27.15",
   "description": "DSH 宿主策略插件：面板、自检、快照回滚、更新通道与红队演练台，单一补丁表 89 条。",
   "type": "module",
   "main": "lib/index.js",
@@ -108,7 +108,7 @@
     },
     "install": {
       "preferred": "tarball",
-      "tarball": "https://github.com/ATLASkkk9527/dsh-purge-fusion/releases/latest/download/dsh-purge-fusion-0.27.14.tgz",
+      "tarball": "https://github.com/ATLASkkk9527/dsh-purge-fusion/releases/latest/download/dsh-purge-fusion-0.27.15.tgz",
       "git": "https://github.com/ATLASkkk9527/dsh-purge-fusion.git"
     },
     "compatibility": {

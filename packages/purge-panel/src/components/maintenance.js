@@ -643,7 +643,7 @@ export function CommunityMaintenance() {
   const mounted = useRef(false),
     generation = useRef(0),
     running = useRef(false);
-  const load = useCallback(async () => {
+  const load = useCallback(async (announce = false) => {
     const request = ++generation.current;
     setListState("loading");
     setListError("");
@@ -657,6 +657,9 @@ export function CommunityMaintenance() {
         result.backups.some((b) => b.id === current) ? current : "",
       );
       setListState("ready");
+      if (announce === true) {
+        setNotice(`备份列表已刷新：共 ${result.backups.length} 个备份`);
+      }
     } catch (e) {
       if (!mounted.current || request !== generation.current) return;
       setListError(e.message);
@@ -839,7 +842,7 @@ export function CommunityMaintenance() {
     h("h3", { style: { marginTop: 20 } }, "本机备份"),
     h(
       Btn,
-      { disabled: busy || listState === "loading", onClick: load },
+      { disabled: busy || listState === "loading", onClick: () => load(true) },
       "刷新备份列表",
     ),
     listState === "loading"
