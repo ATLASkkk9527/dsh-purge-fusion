@@ -13768,7 +13768,7 @@ function SettingsRoot(props = {}) {
       h(
         "span",
         { className: "dshpp-native-badge" },
-        (true ? "dsh-purge-fusion " : "\u72EC\u7ACB\u754C\u9762 ") + "0.27.13"
+        (true ? "dsh-purge-fusion " : "\u72EC\u7ACB\u754C\u9762 ") + "0.27.14"
       )
     ),
     h(CompatibilityNote, { status: backendStatus }),
@@ -14489,7 +14489,7 @@ function StatusStrip({ info }) {
       "span",
       { className: "dshpp-strip-item" },
       "\u63D2\u4EF6 ",
-      h("b", null, info?.plugin_version || "0.27.13")
+      h("b", null, info?.plugin_version || "0.27.14")
     )
   );
 }
@@ -14528,11 +14528,11 @@ function VersionNotice({ info }) {
     );
   }
   const backend = info?.plugin_version;
-  if (!backend || backend === "0.27.13") return null;
+  if (!backend || backend === "0.27.14") return null;
   return h(
     "p",
     { className: "dshpp-warn", role: "status" },
-    `\u5B98\u65B9\u7248\u672C ${backend}\uFF1B\u754C\u9762 ${"0.27.13"}\u3002\u4E24\u8005\u4E0D\u4E00\u81F4\u65F6\u8BBE\u7F6E\u53EF\u80FD\u4E0D\u751F\u6548\uFF0C\u8BF7\u66F4\u65B0\u5230\u540C\u4E00\u7248\u672C\u540E\u91CD\u542F DSH\u3002`
+    `\u5B98\u65B9\u7248\u672C ${backend}\uFF1B\u754C\u9762 ${"0.27.14"}\u3002\u4E24\u8005\u4E0D\u4E00\u81F4\u65F6\u8BBE\u7F6E\u53EF\u80FD\u4E0D\u751F\u6548\uFF0C\u8BF7\u66F4\u65B0\u5230\u540C\u4E00\u7248\u672C\u540E\u91CD\u542F DSH\u3002`
   );
 }
 function HealthCard({ health, refusal, onOpenProbe, onRepairRuntime, runtimeBusy, runtimeNote }) {
@@ -14541,7 +14541,7 @@ function HealthCard({ health, refusal, onOpenProbe, onRepairRuntime, runtimeBusy
   const summary = healthSummary(health, refusal, runtimeNote);
   const row = (label, value, ok = true, title) => h(
     "div",
-    { className: "dshpp-health-row", title: title || void 0 },
+    { key: `${label}:${value}`, className: "dshpp-health-row", title: title || void 0 },
     h("span", null, label),
     h("b", { className: ok ? "dshpp-ok" : "dshpp-warn" }, value)
   );
@@ -14601,10 +14601,10 @@ function HealthCard({ health, refusal, onOpenProbe, onRepairRuntime, runtimeBusy
           health.runtime.ok === true,
           health.runtime.hint || void 0
         ),
-        health.runtime.ok ? null : h("p", { className: "dshpp-warn", role: "status" }, health.runtime.hint || "runtime \u4E0D\u53EF\u7528"),
+        health.runtime.ok ? null : h("p", { key: "runtime-warn", className: "dshpp-warn", role: "status" }, health.runtime.hint || "runtime \u4E0D\u53EF\u7528"),
         health.runtime.repairable ? h(
           "div",
-          { className: "dshpp-health-actions" },
+          { key: "runtime-actions", className: "dshpp-health-actions" },
           h(
             Btn,
             {
@@ -14616,7 +14616,7 @@ function HealthCard({ health, refusal, onOpenProbe, onRepairRuntime, runtimeBusy
             runtimeBusy ? "\u4FEE\u590D\u4E2D\u2026" : "\u4FEE\u590D runtime \u94FE\u63A5"
           )
         ) : null,
-        runtimeNote ? h("p", { className: "dshpp-warn" }, runtimeNote) : null
+        runtimeNote ? h("p", { key: "runtime-note", className: "dshpp-warn" }, runtimeNote) : null
       ] : [],
       h("h4", null, t("health.refusal")),
       rs ? [
@@ -14635,15 +14635,15 @@ function HealthCard({ health, refusal, onOpenProbe, onRepairRuntime, runtimeBusy
           true,
           t("health.refusal.fallbackTip")
         ),
-        h("p", { className: "dshpp-warn" }, t(rs.metric === "proxy" ? "health.refusal.noteProxy" : "health.refusal.note")),
+        h("p", { key: "refusal-note", className: "dshpp-warn" }, t(rs.metric === "proxy" ? "health.refusal.noteProxy" : "health.refusal.note")),
         (rs.suspect_count ?? 0) > 0 ? h(
           "p",
-          { className: "dshpp-muted" },
+          { key: "refusal-suspect", className: "dshpp-muted" },
           `${t("health.refusal.ignoredFP")} ${rs.suspect_count} \xB7 purge-fusion audit refusals --all`
         ) : null,
         h(
           "div",
-          { className: "dshpp-health-actions" },
+          { key: "refusal-actions", className: "dshpp-health-actions" },
           h(Btn, { tiny: true, onClick: () => onOpenProbe?.("todo") }, t("probe.open")),
           (rs.suite?.stale_count ?? 0) > 0 ? h(
             Btn,
@@ -14653,7 +14653,7 @@ function HealthCard({ health, refusal, onOpenProbe, onRepairRuntime, runtimeBusy
           h(Btn, { tiny: true, onClick: () => onOpenProbe?.("all") }, t("probe.reRecordAll"))
         )
       ] : h("p", { className: "dshpp-warn" }, t("health.refusal.none")),
-      health.preset?.error ? h("p", { className: "dshpp-warn" }, health.preset.error) : null,
+      health.preset?.error ? h("p", { key: "preset-error", className: "dshpp-warn" }, health.preset.error) : null,
       health.prompt?.findings?.length ? h("ul", null, health.prompt.findings.slice(0, 5).map((f, i) => h("li", { key: i }, `${f.file}:${f.line} ${f.text}`))) : null
     )
   );
@@ -14748,7 +14748,7 @@ function PurgePage() {
           true ? h(
             "span",
             { className: "dshpp-page-ver" },
-            "dsh-purge-fusion 0.27.13"
+            "dsh-purge-fusion 0.27.14"
           ) : null
         )
       )

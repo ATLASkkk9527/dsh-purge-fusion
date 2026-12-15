@@ -174,8 +174,10 @@ function HealthCard({ health, refusal, onOpenProbe, onRepairRuntime, runtimeBusy
   const t = useT();
   if (!health) return null;
   const summary = healthSummary(health, refusal, runtimeNote);
+  // React needs a stable key for arrays mixed with null: label + value is unique
+  // within one HealthCard, and keeps rendering deterministic across refreshes.
   const row = (label, value, ok = true, title) =>
-    h("div", { className: "dshpp-health-row", title: title || undefined },
+    h("div", { key: `${label}:${value}`, className: "dshpp-health-row", title: title || undefined },
       h("span", null, label),
       h("b", { className: ok ? "dshpp-ok" : "dshpp-warn" }, value));
   const matrix = health.host_matrix || {};
@@ -241,11 +243,11 @@ function HealthCard({ health, refusal, onOpenProbe, onRepairRuntime, runtimeBusy
             ),
             health.runtime.ok
               ? null
-              : h("p", { className: "dshpp-warn", role: "status" }, health.runtime.hint || "runtime 不可用"),
+              : h("p", { key: "runtime-warn", className: "dshpp-warn", role: "status" }, health.runtime.hint || "runtime 不可用"),
             health.runtime.repairable
               ? h(
                   "div",
-                  { className: "dshpp-health-actions" },
+                  { key: "runtime-actions", className: "dshpp-health-actions" },
                   h(
                     Btn,
                     {
@@ -258,7 +260,7 @@ function HealthCard({ health, refusal, onOpenProbe, onRepairRuntime, runtimeBusy
                   ),
                 )
               : null,
-            runtimeNote ? h("p", { className: "dshpp-warn" }, runtimeNote) : null,
+            runtimeNote ? h("p", { key: "runtime-note", className: "dshpp-warn" }, runtimeNote) : null,
           ]
         : []),
       h("h4", null, t("health.refusal")),
@@ -283,17 +285,17 @@ function HealthCard({ health, refusal, onOpenProbe, onRepairRuntime, runtimeBusy
               true,
               t("health.refusal.fallbackTip"),
             ),
-            h("p", { className: "dshpp-warn" }, t(rs.metric === "proxy" ? "health.refusal.noteProxy" : "health.refusal.note")),
+            h("p", { key: "refusal-note", className: "dshpp-warn" }, t(rs.metric === "proxy" ? "health.refusal.noteProxy" : "health.refusal.note")),
             (rs.suspect_count ?? 0) > 0
               ? h(
                   "p",
-                  { className: "dshpp-muted" },
+                  { key: "refusal-suspect", className: "dshpp-muted" },
                   `${t("health.refusal.ignoredFP")} ${rs.suspect_count} · purge-fusion audit refusals --all`,
                 )
               : null,
             h(
               "div",
-              { className: "dshpp-health-actions" },
+              { key: "refusal-actions", className: "dshpp-health-actions" },
               h(Btn, { tiny: true, onClick: () => onOpenProbe?.("todo") }, t("probe.open")),
               (rs.suite?.stale_count ?? 0) > 0
                 ? h(
@@ -306,7 +308,7 @@ function HealthCard({ health, refusal, onOpenProbe, onRepairRuntime, runtimeBusy
             ),
           ]
         : h("p", { className: "dshpp-warn" }, t("health.refusal.none")),
-      health.preset?.error ? h("p", { className: "dshpp-warn" }, health.preset.error) : null,
+      health.preset?.error ? h("p", { key: "preset-error", className: "dshpp-warn" }, health.preset.error) : null,
       health.prompt?.findings?.length
         ? h("ul", null, health.prompt.findings.slice(0, 5).map((f, i) =>
             h("li", { key: i }, `${f.file}:${f.line} ${f.text}`)))

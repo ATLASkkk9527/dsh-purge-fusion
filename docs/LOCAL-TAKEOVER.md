@@ -65,7 +65,7 @@ Get-ChildItem $bak | Select-Object Name
 
 ```powershell
 $cli = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\app\dsh\node_modules\@deepseek-ai\dsh-desktop-host\lib\cli.js"
-$tgz = "<path-to-extracted-tgz>\dsh-purge-fusion-0.27.13.tgz"
+$tgz = "<path-to-extracted-tgz>\dsh-purge-fusion-0.27.14.tgz"
 
 node $cli plugin --profile desktop add $tgz
 ```
@@ -288,6 +288,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\dsh-purge-fusion\scripts\l
 | 官方 CLI | `...\resources\app\dsh\node_modules\@deepseek-ai\dsh-desktop-host\lib\cli.js` |
 | 插件 CLI | `node "%USERPROFILE%\.dsh\profiles\desktop\node_modules\dsh-purge-fusion\bin\fusion.js" <cmd>` |
 | 状态文件 | `%USERPROFILE%\.dsh\dsh-purge\`、`%USERPROFILE%\.dsh\redteam\` |
-| 安装包 | `dsh-purge-fusion-0.27.13.tgz`（SHA256 见 `SHA256SUMS.txt`） |
+| 安装包 | `dsh-purge-fusion-0.27.14.tgz`（SHA256 见 `SHA256SUMS.txt`） |
 | VM 验收 | `docs/VM-ACCEPTANCE.md` |
 | 融合设计 | `docs/FUSION.md` |

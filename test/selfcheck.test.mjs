@@ -111,7 +111,9 @@ test("missing host information is unknown, never a red patch failure or an all-g
 
 test("standalone JSON and text distinguish uncertainty from a confirmed policy mismatch in exit codes", () => {
   const f = fakeHome();
-  const env = {...process.env,DSH_HOME:f.home,DSH_PROFILE:"desktop"};
+  // Hermetic: blank the standard install roots so this fixture cannot discover a
+  // real DSH installed on the developer machine (state would depend on the host).
+  const env = {...process.env,DSH_HOME:f.home,DSH_PROFILE:"desktop",LOCALAPPDATA:"",ProgramFiles:"","ProgramFiles(x86)":""};
   delete env.DSH_BASE;delete env.PURGE_DSH_CLI;delete env.PURGE_PROFILE_DIR;
   fs.writeFileSync(path.join(f.home,"prompt-inject.md"),"fixture");
   try {

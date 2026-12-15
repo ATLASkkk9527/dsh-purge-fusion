@@ -1,4 +1,14 @@
-# 0.27.13
+# 0.27.14
+
+修复面板健康检查的 React key 警告与 selfcheck 单测对开发机已装宿主的环境性依赖。
+
+## 变更
+
+- **面板 key 警告**：`packages/purge-panel/src/components/page.js` 的 `HealthCard` 给 `row()` 生成的每行（`key: ${label}:${value}`）以及条件渲染的散项（`runtime-warn` / `runtime-actions` / `runtime-note` / `refusal-note` / `refusal-suspect` / `refusal-actions` / `preset-error`）补上唯一 `key`；`client.js` 已重烙（720932 bytes，`check:client` 通过），community/case-e2e UI 测试不再输出 React key 警告。
+- **selfcheck 测试环境隔离**：`test/selfcheck.test.mjs` 的 standalone 用例把 `LOCALAPPDATA` / `ProgramFiles` / `ProgramFiles(x86)` 置空，测试不再自动发现本机已装的真实 DSH 宿主（此前实得 `pending`、断言 `unknown` 偶发失败）；单跑 14/14 通过。
+- **验证**：`npm test` 674 tests / 645 pass / 0 fail / 29 skipped；`npm run check:client` 与 `npm run check:docs` 通过。
+
+# 0.27.13（历史）
 
 修复技能（Skills）页签空白：放行 0.x 插件版本门禁，并合并 DSH 0.3.0 的 `~/.agents/skills` 只读技能根。
 
