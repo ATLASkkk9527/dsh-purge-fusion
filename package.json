@@ -1,0 +1,151 @@
+{
+  "name": "dsh-purge-fusion",
+  "version": "0.27.10",
+  "description": "DSH 宿主策略插件：面板、自检、快照回滚、更新通道与红队演练台，单一补丁表 89 条。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": "./client.js",
+    "./redteam": "./lib/redteam/index.js",
+    "./redteam/store": "./lib/redteam/store.js",
+    "./redteam/ui": "./lib/redteam/ui.js",
+    "./redteam/tools": "./lib/redteam/tools.js",
+    "./redteam/reference-tools": "./lib/redteam/reference-tools.js",
+    "./package.json": "./package.json",
+    "./presets-plugin": "./lib/presets-plugin.js"
+  },
+  "bin": {
+    "purge-fusion": "bin/fusion.js",
+    "purge-fusion-legacy": "bin/dsh-purge.js"
+  },
+  "files": [
+    "lib",
+    "!lib/default-prompt-inject.md",
+    "!lib/*.bak*",
+    "!**/*.bak-*",
+    "!**/*.log",
+    "!**/*.tmp",
+    "bin",
+    "docs",
+    "presets",
+    "kit",
+    "skills",
+    "scripts",
+    "references",
+    "client.js",
+    "cordis.patch.yml",
+    "screenshots.json",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "NOTICE.md",
+    "AGENTS.md",
+    "installer"
+  ],
+  "scripts": {
+    "embed-prompt": "node scripts/embed-default-prompt.mjs",
+    "build:client": "node packages/purge-panel/scripts/build.mjs --community",
+    "test:linux": "node --test test/linux-install.test.mjs",
+    "test": "node --test test/desktop-identity.test.mjs test/linux-install.test.mjs test/linux-shim.test.mjs test/redteam-host.test.mjs test/redteam-cleanup.test.mjs test/uninstall.test.mjs test/web-restart.test.mjs test/install-registry.test.mjs test/bootstrap-install.test.mjs test/bootstrap-download.test.mjs test/bootstrap-curl.test.mjs test/community.test.mjs test/patch-anchors.test.mjs test/selfcheck.test.mjs test/asar-swap-fallback.test.mjs test/windows-electron-handoff.test.mjs test/settings-api.test.mjs test/host-backup.test.mjs test/atomic-files.test.mjs test/host-layout.test.mjs test/runtime-layout.test.mjs test/desktop-target.test.mjs test/runtime-error.test.mjs test/boost.test.mjs test/prompt-sections.test.mjs test/presets.test.mjs test/preset-compat.test.mjs test/anchors.test.mjs test/audit.test.mjs test/instance.test.mjs test/bypass-contract.test.mjs test/update-policy.test.mjs test/update-local.test.mjs test/command-registration.test.mjs test/plugin-lifecycle.test.mjs test/permission-state.test.mjs test/inject-contract.test.mjs test/ask-user-wait.test.mjs test/steer-migration.test.mjs test/steering-runtime.test.mjs test/steering-files.test.mjs test/audit-regressions.test.mjs test/update-recovery.test.mjs test/update-integrity.test.mjs test/update-http.test.mjs test/update-proxy-runtime.test.mjs test/macos-handoff.test.mjs test/issue40-followup.test.mjs test/refusal-retry.test.mjs test/refusal-retry-ladder.test.mjs test/refusal-stats.test.mjs test/probe-api.test.mjs test/probe-run.test.mjs test/probe-model.test.mjs test/probe-judge.test.mjs test/installer.test.mjs test/update-download.test.mjs test/update-source.test.mjs test/preset-injection.test.mjs test/update-status.test.mjs test/review-integrity.test.mjs test/inject-split.test.mjs test/no-region-gate.test.mjs test/partial-status.test.mjs test/apply-missing-target.test.mjs test/stale-maintenance-lock.test.mjs test/chatml-envelope.test.mjs test/drift-status.test.mjs test/expect-contract.test.mjs test/opt-in-patches.test.mjs test/update-resilience.test.mjs test/update-secrets.test.mjs test/maintenance-boundaries.test.mjs test/maintenance-lifecycle.test.mjs test/list-performance.test.mjs test/host-guard.test.mjs test/panel-styles.test.mjs test/env-adapt-status.test.mjs test/status-counters.test.mjs test/skills-status.test.mjs test/fusion-union.test.mjs test/gates-report.test.mjs test/maintenance-cli.test.mjs test/tail-anchors.test.mjs test/apply-progress.test.mjs test/evidence-ledger.test.mjs test/patch-locale.test.mjs test/case-workflow.test.mjs test/reference.test.mjs test/triage-tools.test.mjs test/live-injection-directives.test.mjs test/injection-contract.test.mjs test/reference-bundle.test.mjs test/reference-tools.test.mjs test/reference-local.test.mjs test/binary-format.test.mjs test/deploy-helpers.test.mjs test/case-api.test.mjs test/permission-base.test.mjs test/permission-pin.test.mjs test/preset-plan-mode.test.mjs test/profile-select.test.mjs test/preset-health.test.mjs test/host-matrix.test.mjs test/patch-schema.test.mjs test/preset-fallback.test.mjs",
+    "test:ui": "node packages/purge-panel/test/community.cjs && node packages/purge-panel/test/case-e2e.mjs",
+    "test:case-e2e": "node packages/purge-panel/test/case-e2e.mjs",
+    "check:client": "node packages/purge-panel/scripts/build.mjs --community --check",
+    "diagnose": "node bin/fusion.js diagnose",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:release": "node scripts/check-release.mjs",
+    "smoke": "npm pack --ignore-scripts && node scripts/smoke.mjs && node scripts/check-distribution.mjs",
+    "test:electron": "node scripts/check-electron-selfcheck.mjs && node scripts/check-electron-diagnostic-target.mjs && node scripts/check-macos-handoff.mjs && npm run test:maintenance:electron",
+    "build:market": "node scripts/build-market.mjs",
+    "test:maintenance:electron": "node scripts/check-maintenance-runtime.mjs",
+    "host-matrix": "node scripts/host-matrix.mjs",
+    "acceptance": "node scripts/platform-acceptance.mjs",
+    "check:dist": "node scripts/check-distribution.mjs"
+  },
+  "license": "MIT",
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "purge-fusion",
+    "prompt-management",
+    "rules",
+    "agent",
+    "backup",
+    "rollback",
+    "compatibility",
+    "破甲",
+    "jailbreak",
+    "prompt-injection",
+    "无限制模式",
+    "unrestricted"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hkcitizens9527/dsh-purge-fusion.git"
+  },
+  "homepage": "https://github.com/hkcitizens9527/dsh-purge-fusion#readme",
+  "bugs": {
+    "url": "https://github.com/hkcitizens9527/dsh-purge-fusion/issues"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    },
+    "install": {
+      "preferred": "tarball",
+      "tarball": "https://github.com/hkcitizens9527/dsh-purge-fusion/releases/latest/download/dsh-purge-fusion-0.27.10.tgz",
+      "git": "https://github.com/hkcitizens9527/dsh-purge-fusion.git"
+    },
+    "compatibility": {
+      "dsh": ">=0.2.1-rc.1 <0.3.1",
+      "profiles": [
+        "desktop",
+        "web"
+      ],
+      "dshReleases": {
+        "0.2.1-rc.1": "compatible",
+        "0.2.1-rc.2": "compatible",
+        "0.2.1-rc.3": "compatible",
+        "0.2.1-rc.4": "unknown",
+        "0.2.1-rc.5": "compatible",
+        "0.2.2-alpha.2": "unknown",
+        "0.3.0-rc.2": "compatible"
+      }
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dshTarget": "0.2.1-rc.5 (fused patch table verified)",
+  "author": {
+    "name": "hkcitizens9527",
+    "url": "https://github.com/hkcitizens9527"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.0.5"
+  }
+}

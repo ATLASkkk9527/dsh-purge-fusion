@@ -1,0 +1,80 @@
+# dsh-purge-fusion — 融合版 bundle patch
+#
+# 这个包把两代实现合成一套：
+#   · 社区版 1.6.69 的架构：面板 / 自检 / 快照回滚 / 更新通道 / 演练台(redteam)
+#   · 上游 1.1.90 的后期补丁：#93 桌面退出追踪、#85 / #86 插话语义（默认关闭，见下）
+#
+# 三条硬规则（改这个文件前先读）：
+#   1. 不要复用 `id: dsh-purge`。profile 层也有一条同 id 的 insert，谁后应用谁赢，
+#      与旧包同时安装时会静默加载错的那一份（这正是本次合并要修的问题）。
+#   2. Cordis 用 `name` 解析包，所以每个子行都必须带 `dsh-purge-fusion/` 前缀。
+#   3. 旧包的行在这里显式 disabled，避免两代插件同时注册 section / 工具 / 路由。
+
+# ── 关闭历史包（装过就关，没装时是无害的空操作）─────────────────────────────
+# ── 关闭历史主包（只保留会真正造成"双份注入"的两条）──────────────────────────
+#
+# 说明：`id` 指向不存在的行时，宿主会打印一行 `patch: entry "X" not found`。
+# 那行是提示，不影响加载（--dump-config 退出码仍为 0），但每次启动都刷会很吵。
+# 所以这里只保留最危险的两条（旧主包会重复注册 section/工具/路由），
+# 1.x 时代的独立红队包交给 README 的接管步骤处理。
+- id: dsh-purge
+  name: dsh-purge
+  disabled: true
+
+- id: dsh-purge-community
+  name: dsh-purge-community
+  disabled: true
+
+# ── 宿主身份句让位给本插件注入 ────────────────────────────────────────────────
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    personaPrefix: ""
+    # The runtime checks cwd availability; the config layer must not require it.
+    personaSuffix: ""
+
+- insert:
+    # 主插件：补丁引擎 + 提示词注入 + 3 个 agent 工具 + HTTP API
+    - id: dsh-purge-fusion
+      name: 'dsh-purge-fusion'
+      inject: [systemPrompt, tools]
+      config:
+        enabled: true
+        excludePresets: []
+        autoApplyOnStart: false
+        autoUpdateOnStart: false
+        autoRevertOnMissing: false
+        injectOnce: false
+        stripMnemon: true
+        verbose: false
+        postPrompt: ""
+        postPromptOrder: 5100
+        autoRetry: true
+        retryMax: 3
+        autoContinue: false
+        continueMax: 3
+        continueText: "继续"
+        capabilityProtocol: true
+        hooksDenyBypass: true
+        # 融合开关：上游后期补丁的默认取舍（见 docs/FUSION.md）
+        fusion:
+          desktopExitTrace: true       # #93 默认开：只写日志，不改行为
+          sessionSteerSemantics: false # #85/#86 默认关：与 #90 原生插话冲突
+
+    # 演练台：预设 + 技能落地
+    - id: dsh-purge-fusion-redteam
+      name: dsh-purge-fusion/redteam
+
+    # 自带 agent 预设：unrestricted（无限制模式）
+    - id: dsh-purge-fusion-presets
+      name: dsh-purge-fusion/presets-plugin
+
+    # 演练台事实库（SQLite），数据在 $DSH_HOME/redteam
+    - id: dsh-purge-fusion-store
+      name: dsh-purge-fusion/redteam/store
+      config:
+        root: !!js dshHomePath('redteam')
+
+    # 演练台 HTTP 桥 POST /redteam/api
+    - id: dsh-purge-fusion-ui
+      name: dsh-purge-fusion/redteam/ui

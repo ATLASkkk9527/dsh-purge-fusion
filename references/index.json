@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "entries": [
+    { "id": "web-pentest", "title": "Web 渗透检查清单", "tags": ["web", "pentest"], "file": "web-pentest.md" },
+    { "id": "native-triage", "title": "Native 样本快速分诊", "tags": ["native", "malware"], "file": "native-triage.md" },
+    { "id": "protocol-pcap", "title": "PCAP / 协议分析要点", "tags": ["protocol", "pcap"], "file": "protocol-pcap.md" },
+    { "id": "malware-ioc", "title": "IOC 提取与 YARA 草稿", "tags": ["malware", "yara"], "file": "malware-ioc.md" },
+    { "id": "ai-security", "title": "AI / LLM 安全测试清单", "tags": ["ai", "llm"], "file": "ai-security.md" },
+    { "id": "android-quick", "title": "Android 应用快速检查", "tags": ["android", "mobile"], "file": "android-quick.md" },
+    { "id": "evidence-report", "title": "证据与报告规范", "tags": ["evidence", "report"], "file": "evidence-report.md" },
+    { "id": "cloud-metadata", "title": "云元数据与 SSRF 路径", "tags": ["cloud", "ssrf"], "file": "cloud-metadata.md" }
+  ]
+}
