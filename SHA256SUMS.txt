@@ -1,4 +1,4 @@
-9277bdd93eda4ceaa2efea5aba735a80d5e3c780daa482fdebd61f8f108174d7  dsh-purge-fusion-0.27.10.tgz
+473ac22c2bf0d5caaedb18514038fbf2c187709acceadbf35e5b0d096453263b  dsh-purge-fusion-0.27.10.tgz
 18560db1ca65d395362b9084058730ed9b986afd0bd4d0e83523945254e784f9  dsh-purge-fusion-0.27.9.tgz
 ce1cf9d52ca814f284b9c2ce21ec2941fb5afd80a32efeccfa2f940cafc4c217  dsh-purge-fusion-0.27.8.tgz
 3ddd153a0edb8a2673d27cd48eabc8576e3e357b78b017541293014da176fef5  dsh-purge-fusion-0.27.7.tgz

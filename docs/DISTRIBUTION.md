@@ -84,7 +84,7 @@ node $fx apply                  # 面板点应用后重启
 
 ## 7. 更新通道
 
-- `repository/homepage/bugs/update` 元数据指向 `hkcitizens9527/dsh-purge-fusion` 公开仓库；本地源存在时仍优先于 GitHub 源。未配置任何发布源时"检查更新"会给出可操作的说明。
+- `repository/homepage/bugs/update` 元数据指向 `ATLASkkk9527/dsh-purge-fusion` 公开仓库；本地源存在时仍优先于 GitHub 源。未配置任何发布源时"检查更新"会给出可操作的说明。
 - **离线本地更新源**：把正式 `dsh-purge-fusion-<version>.tgz` 与 `SHA256SUMS.txt` 放入 `$DSH_HOME/dsh-purge/releases/`。存在该目录时，维护面板的"自动检查更新 / 自动安装更新"会优先使用本地源而不访问 GitHub；检查、下载前校验 SHA256、备份 profile 并安装，整个过程不要求真实 GitHub owner。安装完成后仍需完整退出并重开 DSH。
 - 自建 GitHub 发布源：改 `lib/release-meta.js` 的 `RELEASE_OWNER/RELEASE_REPO`，重建面板即可；本地源存在时优先于 GitHub 源。
 

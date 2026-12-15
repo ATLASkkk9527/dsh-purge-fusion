@@ -1,13 +1,13 @@
 # 0.27.10
 
-公开 GitHub 正式版发布：发布源从占位 `FUSION_OWNER` 切换为 `hkcitizens9527/dsh-purge-fusion`，更新通道改用真实 GitHub 发布源；功能与 0.27.9 相同。
+公开 GitHub 正式版发布：发布源从占位 `FUSION_OWNER` 切换为 `ATLASkkk9527/dsh-purge-fusion`，更新通道改用真实 GitHub 发布源；功能与 0.27.9 相同。
 
 ## 变更
 
-- **发布源**：`lib/release-meta.js` 的 `RELEASE_OWNER` 设为 `hkcitizens9527`；`package.json` 的 repository/homepage/bugs/author 与 `dsh.install` 元数据同步指向公开仓库。
-- **更新通道**：面板与 CLI 的 GitHub 更新源指向 `hkcitizens9527/dsh-purge-fusion`，正式版资产为 `dsh-purge-fusion-0.27.10.tgz` 与 `SHA256SUMS.txt`；本地更新源存在时仍优先。
+- **发布源**：`lib/release-meta.js` 的 `RELEASE_OWNER` 设为 `ATLASkkk9527`；`package.json` 的 repository/homepage/bugs/author 与 `dsh.install` 元数据同步指向公开仓库。
+- **更新通道**：面板与 CLI 的 GitHub 更新源指向 `ATLASkkk9527/dsh-purge-fusion`，正式版资产为 `dsh-purge-fusion-0.27.10.tgz` 与 `SHA256SUMS.txt`；本地更新源存在时仍优先。
 - **仓库卫生**：`.gitignore` 增加 `*.bak*`、`SHA256SUMS.txt.bak-*`、`local-takeover.ps1`；公开仓库只提交源码/测试/文档，不提交历史 tgz 与备份。
-- **测试**：`test/update-source.test.mjs` 断言改为 `hkcitizens9527/dsh-purge-fusion`；全量测试与发行门禁见提交说明。
+- **测试**：`test/update-source.test.mjs` 断言改为 `ATLASkkk9527/dsh-purge-fusion`；全量测试与发行门禁见提交说明。
 
 # 0.27.9（历史）
 

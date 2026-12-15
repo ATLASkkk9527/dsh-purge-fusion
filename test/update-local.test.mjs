@@ -139,7 +139,7 @@ test("a local feed satisfies update discovery even when the GitHub source is con
       assert(localVersion());
     });
     await withUpdateEnvironment({}, async () => {
-      // GitHub source is now configured (hkcitizens9527/dsh-purge-fusion), so
+      // GitHub source is now configured (ATLASkkk9527/dsh-purge-fusion), so
       // without a local feed update discovery must go to the GitHub source
       // instead of short-circuiting with the "unconfigured" message.
       const result = await checkUpdate();

@@ -11326,10 +11326,10 @@ function CommunityMaintenance() {
           "\u53D1\u5E03\u6E90\u672A\u914D\u7F6E\uFF1A\u628A\u6B63\u5F0F tgz \u4E0E SHA256SUMS.txt \u653E\u5165 $DSH_HOME/dsh-purge/releases\uFF08\u672C\u5730\u66F4\u65B0\u6E90\uFF09\uFF0C\u628A lib/release-meta.js \u7684 RELEASE_OWNER \u6362\u6210\u771F\u5B9E\u4ED3\u5E93\uFF0C\u6216\u7528\u672C\u5730 tgz \u5B89\u88C5\u3002"
         )
       ) : null,
-      "https://github.com/hkcitizens9527/dsh-purge-fusion/releases" ? h(
+      "https://github.com/ATLASkkk9527/dsh-purge-fusion/releases" ? h(
         "a",
         {
-          href: "https://github.com/hkcitizens9527/dsh-purge-fusion/releases",
+          href: "https://github.com/ATLASkkk9527/dsh-purge-fusion/releases",
           target: "_blank",
           rel: "noreferrer"
         },
@@ -16106,7 +16106,7 @@ function PanelOverlays() {
     // and the red-team environment gate next to the dock.
     h(WelcomeNotice, {
       // 占位发布源时 __RELEASE_URL__ 为空串：WelcomeNotice 只渲染文本，不生成死链。
-      repo: "https://github.com/hkcitizens9527/dsh-purge-fusion"
+      repo: "https://github.com/ATLASkkk9527/dsh-purge-fusion"
     }),
     h(EnvAdaptSendGate),
     st.authOpen ? h(AuthGate, { pending: st.pending }) : null

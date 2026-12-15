@@ -5,7 +5,7 @@ import { SOURCE_REPO, UPSTREAM_REPO, archiveZipUrl, archiveTarballUrl } from "..
 import { REPOSITORY } from "../lib/community.js";
 
 test("update sources point at this repository", () => {
-  assert.equal(SOURCE_REPO, "hkcitizens9527/dsh-purge-fusion");
+  assert.equal(SOURCE_REPO, "ATLASkkk9527/dsh-purge-fusion");
   assert.equal(UPSTREAM_REPO, SOURCE_REPO);
   assert.equal(REPOSITORY, SOURCE_REPO);
 });
