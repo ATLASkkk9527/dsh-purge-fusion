@@ -24,7 +24,6 @@ const esc = oldVer.replace(/\./g, "\\.");
 patch("README.md", new RegExp(`\\*\\*${esc}\\*\\*`), `**${nextVer}**`, "version");
 patch("README.zh-CN.md", new RegExp(`\\*\\*${esc}\\*\\*`), `**${nextVer}**`, "version");
 patch("AGENTS.md", new RegExp(`\\*\\*${esc}\\*\\*`), `**${nextVer}**`, "version");
-patch("release-notes.md", new RegExp(`^# ${esc}`, "m"), `# ${nextVer}`, "first-line");
 
 // 版本号变了必须立刻重烙面板 bundle：__PANEL_VERSION__ 是构建期注入的，
 // 顺序反了（先 build 后 bump）就会把旧版本烙进 tgz（0.12.0 首包事故，踩坑 #61）。

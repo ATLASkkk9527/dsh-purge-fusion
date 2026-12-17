@@ -15,10 +15,8 @@ require(pkg.name === PACKAGE, `package.json name 必须是 ${PACKAGE}，实际 "
 
 const readme = read("README.md");
 const agents = read("AGENTS.md");
-const notesFirst = read("release-notes.md").split("\n")[0].trim();
 
 require(read("README.zh-CN.md") === readme, "README.zh-CN.md 必须与 README.md 字节一致（本仓库用同内容双写）");
-require(notesFirst === `# ${version}`, `release-notes.md 首行应为 "# ${version}"，实际 "${notesFirst}"`);
 require(readme.includes(`**${version}**`), `README.md 首屏缺少版本号 **${version}**`);
 require(agents.includes(`**${version}**`), `AGENTS.md 首部缺少版本号 **${version}**`);
 
@@ -54,4 +52,4 @@ if (problems.length) {
   for (const p of problems) console.error("  - " + p);
   process.exit(1);
 }
-console.log(`✓ 文档一致：${PACKAGE}@${version}，补丁 ${PATCHES} 条（README / AGENTS / release-notes）`);
+console.log(`✓ 文档一致：${PACKAGE}@${version}，补丁 ${PATCHES} 条（README / AGENTS）`);
