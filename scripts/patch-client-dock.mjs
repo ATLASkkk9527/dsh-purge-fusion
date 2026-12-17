@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const clientPath = join(root, "client.js");
-const legalPath = join(root, "docs", "drill-auth-legal.html");
+const legalPath = join(root, "lib", "redteam", "legal", "drill-auth-legal.html");
 
 const BEGIN = "/* __DSH_PURGE_DRILL_BEGIN__ */";
 const END = "/* __DSH_PURGE_DRILL_END__ */";

@@ -6,8 +6,8 @@
 |---|---|
 | [`LICENSE`](LICENSE) | 本包主体（MIT） |
 | [`packages/purge-panel/LICENSE`](packages/purge-panel/LICENSE) | 面板代码 |
-| [`docs/redteam-upstream-LICENSE`](docs/redteam-upstream-LICENSE) | 演练台代码（MIT） |
-| [`docs/redteam-upstream-DISCLOSURE`](docs/redteam-upstream-DISCLOSURE) | 演练台双用途内容声明 |
+| [`lib/redteam/legal/redteam-upstream-LICENSE`](lib/redteam/legal/redteam-upstream-LICENSE) | 演练台代码（MIT） |
+| [`lib/redteam/legal/redteam-upstream-DISCLOSURE`](lib/redteam/legal/redteam-upstream-DISCLOSURE) | 演练台双用途内容声明 |
 
 除上述许可证条款要求的内容外，本包不主张任何第三方署名，也不代表任何第三方项目的官方发布或背书。
 

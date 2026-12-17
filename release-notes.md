@@ -1,12 +1,9 @@
-# 0.27.15
+# 0.27.16
 
-修复面板「刷新备份列表」点击后没有任何可见反馈、容易被误认为按钮无效的问题。
-
-## 变更
-
-- **刷新反馈**：`packages/purge-panel/src/components/maintenance.js` 中手动点击「刷新备份列表」成功后显示「备份列表已刷新：共 N 个备份」（列表为空时显示 0 个）；自动/操作后静默刷新不打扰。
-- **测试可用性**：`packages/purge-panel/test/maintenance.test.cjs` 的 esbuild 构建补上 `__RELEASES_URL__`/`__RELEASE_URL__` 定义（此前单跑会报 ReferenceError）,过期的按钮文案「检查社区版更新」更正为「检查更新」,并新增刷新反馈断言；11/11 通过。
-- **验证**：`npm run check:client`、`npm run test:ui` 通过,`client.js` 已重烙。
+- **发行包精简**：不再分发 `docs/` 与 `installer/` 顶层目录；`screenshots.json` 清空（不再引用预览图）。
+- **保留运行时资产**：kit 移入 `lib/kit/`（`KIT_ROOT` 同步），拒绝重试耗尽的 `fallbackFor()` 与 `direct` 复制 `serial-lab.mjs` 行为不变。
+- **许可随包保留**：`redteam-upstream-LICENSE`、`DISCLOSURE`、`drill-auth-legal.html` 移至 `lib/redteam/legal/`。
+- 清理对已删除文档/安装器的脚本引用（`check-docs`、`bump-version`、`patch-client-dock`、`update-install`）。
 
 # 0.27.14（历史）
 
