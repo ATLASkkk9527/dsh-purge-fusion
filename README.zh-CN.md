@@ -1,6 +1,6 @@
 # dsh-purge-fusion
 
-**0.27.20** · 适配 DSH Desktop **0.2.1-rc.1 / rc.2 / rc.3 / rc.5 / 0.3.0-rc.2** · MIT
+**0.27.21** · 适配 DSH Desktop **0.2.1-rc.1 / rc.2 / rc.3 / rc.5 / 0.3.0-rc.2** · MIT
 
 DSH 宿主策略插件：单一补丁表 **89 条**，面板、CLI、自检、快照回滚、更新通道、红队演练台。
 
