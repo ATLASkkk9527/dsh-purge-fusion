@@ -56,6 +56,776 @@ var native_default = '.dshpp-native.dshpp-root {\n  --dshpp-display: inherit;\n 
 // src/styles/page.css
 var page_default = '/* \u6574\u9875\uFF08\u5DE6\u4FA7\u680F\u5165\u53E3\uFF09\u6837\u5F0F\uFF1A\u6CBF\u7528 DSH \u81EA\u5DF1\u7684\u5B57\u4F53\u3001\u95F4\u8DDD\u4E0E\u4E3B\u9898\u53D8\u91CF\uFF0C\u4E0D\u5F15\u5165\u81EA\u5B9A\u4E49\u5B57\u4F53\u3002 */\n.dshpp-page {\n  --dshpp-line: var(--dsw-alias-border-l1, rgba(127, 127, 127, 0.22));\n  --dshpp-line-strong: var(--dsw-alias-border-l2, rgba(127, 127, 127, 0.4));\n  --dshpp-fg: var(--dsw-alias-label-primary, currentColor);\n  --dshpp-mute: var(\n    --dsw-alias-label-secondary,\n    color-mix(in srgb, currentColor 62%, transparent)\n  );\n  --dshpp-bg: var(--dsw-alias-bg-layer-1, transparent);\n  --dshpp-bg-2: var(--dsw-alias-bg-layer-2, rgba(127, 127, 127, 0.06));\n  --dshpp-accent: var(--dsw-alias-brand-primary, #4d6bfe);\n  --dshpp-ink: var(--dshpp-fg);\n  --dshpp-paper: var(--dshpp-bg-2);\n  --dshpp-fill: color-mix(in srgb, var(--dshpp-accent) 12%, transparent);\n  --dshpp-accent-soft: color-mix(in srgb, var(--dshpp-accent) 16%, transparent);\n  --dshpp-ease: cubic-bezier(0.16, 1, 0.3, 1);\n  --dshpp-ok: var(--dsw-alias-state-success-primary, #1f9d55);\n  --dshpp-warn: var(--dsw-alias-state-warn-primary, #b7791f);\n  --dshpp-bad: var(--dsw-alias-state-error-primary, #d14343);\n  box-sizing: border-box;\n  height: 100%;\n  min-height: 0;\n  overflow: auto;\n  padding: 20px 24px 40px;\n  color: var(--dshpp-fg);\n  font: inherit;\n  line-height: 1.55;\n  -webkit-font-smoothing: antialiased;\n}\n.dshpp-page *,\n.dshpp-page *::before,\n.dshpp-page *::after {\n  box-sizing: border-box;\n}\n\n.dshpp-page-head {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-width: 0;\n}\n.dshpp-page-glyph {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 34px;\n  height: 34px;\n  border-radius: 10px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dshpp-bg-2);\n  color: var(--dshpp-accent);\n  flex: none;\n}\n.dshpp-page-title {\n  min-width: 0;\n}\n.dshpp-page-title h1 {\n  margin: 0;\n  font-size: 1.15em;\n  font-weight: 600;\n  letter-spacing: 0.01em;\n}\n.dshpp-page-title p {\n  margin: 2px 0 0;\n  font-size: 0.86em;\n  color: var(--dshpp-mute);\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.dshpp-page-ver {\n  padding: 1px 6px;\n  border-radius: 999px;\n  border: 1px solid var(--dshpp-line);\n  font-size: 0.92em;\n}\n\n/* \u9876\u90E8\u4E00\u884C\u72B6\u6001\u6458\u8981\uFF1A\u4E0D\u7528\u5361\u7247\uFF0C\u8DDF DSH \u7684 subtitle \u884C\u4E00\u81F4 */\n.dshpp-strip {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 18px;\n  margin: 14px 0 2px;\n  padding: 10px 0 12px;\n  border-bottom: 1px solid var(--dshpp-line);\n  font-size: 0.86em;\n  color: var(--dshpp-mute);\n}\n.dshpp-strip-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  min-width: 0;\n}\n.dshpp-strip-item b {\n  color: var(--dshpp-fg);\n  font-weight: 600;\n}\n.dshpp-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--dshpp-mute);\n  flex: none;\n}\n.dshpp-dot.is-ok {\n  background: var(--dshpp-ok);\n}\n.dshpp-dot.is-warn {\n  background: var(--dshpp-warn);\n}\n.dshpp-dot.is-bad {\n  background: var(--dshpp-bad);\n}\n\n/* \u9875\u7B7E\uFF1A\u4E0B\u5212\u7EBF\u5F0F\uFF0C\u8DDF DSH \u8BBE\u7F6E\u9875\u7684 tab \u4E00\u81F4 */\n.dshpp-page-tabs {\n  display: flex;\n  gap: 2px;\n  margin: 10px 0 0;\n  border-bottom: 1px solid var(--dshpp-line);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.dshpp-page-tabs::-webkit-scrollbar {\n  display: none;\n}\n.dshpp-page-tabs button {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dshpp-mute);\n  font: inherit;\n  font-size: 0.92em;\n  padding: 9px 12px 10px;\n  border-bottom: 2px solid transparent;\n  margin-bottom: -1px;\n  cursor: pointer;\n  white-space: nowrap;\n}\n.dshpp-page-tabs button:hover {\n  color: var(--dshpp-fg);\n}\n.dshpp-page-tabs button[aria-selected="true"] {\n  color: var(--dshpp-fg);\n  border-bottom-color: var(--dshpp-accent);\n  font-weight: 600;\n}\n\n.dshpp-page-body {\n  padding-top: 18px;\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  min-width: 0;\n}\n.dshpp-sec {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  min-width: 0;\n}\n.dshpp-sec[hidden] {\n  display: none;\n}\n\n/* \u5361\u7247\uFF1ADSH \u7684 layer-1 \u9762\u677F */\n.dshpp-page .dshpp-card,\n.dshpp-page section.dshpp-panel {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  background: var(--dshpp-bg);\n  padding: 16px 18px;\n  margin: 0;\n  min-width: 0;\n}\n.dshpp-page .dshpp-card > h3:first-child,\n.dshpp-page section.dshpp-panel > h3:first-child {\n  margin: 0 0 12px;\n  font-size: 1em;\n  font-weight: 600;\n}\n.dshpp-page .dshpp-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n\n/* \u5B57\u6BB5\u884C\uFF1A\u5DE6\u6807\u9898\u53F3\u63A7\u4EF6\uFF1B\u7A84\u5C4F\u81EA\u52A8\u6362\u884C */\n.dshpp-page .dshpp-field {\n  display: grid;\n  grid-template-columns: minmax(120px, 190px) 1fr;\n  gap: 8px 14px;\n  align-items: center;\n}\n.dshpp-page .dshpp-field > .dshpp-field-label {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 0.92em;\n  color: var(--dshpp-fg);\n}\n.dshpp-page .dshpp-field > .dshpp-field-body {\n  min-width: 0;\n}\n@media (max-width: 720px) {\n  .dshpp-page .dshpp-field {\n    grid-template-columns: 1fr;\n  }\n}\n\n.dshpp-page .dshpp-muted,\n.dshpp-page .dshpp-hint {\n  color: var(--dshpp-mute) !important;\n  font-size: 0.86em !important;\n  line-height: 1.6;\n  margin: 0;\n}\n\n.dshpp-page .dshpp-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  align-items: center;\n  min-width: 0;\n}\n.dshpp-page input,\n.dshpp-page select,\n.dshpp-page textarea {\n  font: inherit;\n  color: var(--dshpp-fg);\n  background: var(--dshpp-bg-2);\n  border: 1px solid var(--dshpp-line);\n  border-radius: 8px;\n  padding: 7px 10px;\n  max-width: 100%;\n}\n.dshpp-page input:focus-visible,\n.dshpp-page select:focus-visible,\n.dshpp-page textarea:focus-visible {\n  outline: 2px solid color-mix(in srgb, var(--dshpp-accent) 55%, transparent);\n  outline-offset: 1px;\n}\n.dshpp-page textarea {\n  width: 100%;\n  min-height: 320px;\n  resize: vertical;\n  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;\n  font-size: 0.86em;\n  line-height: 1.6;\n}\n\n.dshpp-page .dshpp-btn {\n  /* \u7528\u5177\u4F53\u5C5E\u6027\u800C\u4E0D\u662F font \u7B80\u5199\uFF1Afont: inherit \u4F1A\u628A base \u7684 500 \u5B57\u91CD\u4E5F\u91CD\u7F6E\u6389\u3002 */\n  font-family: inherit;\n  font-size: 0.92em;\n  font-weight: 500;\n  line-height: 1.2;\n  border-radius: 8px;\n  padding: 6px 12px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dshpp-bg-2);\n  color: var(--dshpp-fg);\n  cursor: pointer;\n  white-space: nowrap;\n}\n.dshpp-page .dshpp-btn:hover:not(:disabled) {\n  border-color: var(--dshpp-line-strong);\n}\n.dshpp-page .dshpp-btn:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n/* \u4E3B\u6309\u94AE\uFF1A\u4E0D\u8981\u7528 brand-primary \u5F53\u5E95\u8272\u2014\u2014\u6DF1\u8272\u6A21\u5F0F\u4E0B\u5B83\u662F\u9AD8\u4EAE\u6587\u5B57\u8272\uFF0C\n   \u76F4\u63A5\u94FA\u6210\u80CC\u666F\u5C31\u6210\u4E86"\u767D\u5E95\u767D\u5B57"\u7684\u65B9\u5757\u3002\u8FD9\u91CC\u7528\u56FA\u5B9A\u7684\u5B9E\u5FC3\u7EFF + \u767D\u5B57\u3002 */\n.dshpp-page {\n  --dshpp-solid: #2f6b4f;\n  --dshpp-solid-hover: #3a8260;\n  --dshpp-solid-danger: #a63b3b;\n  --dshpp-solid-danger-hover: #bd4747;\n}\n.dshpp-page .dshpp-btn-primary {\n  background: var(--dsw-alias-button-primary-fill, var(--dshpp-solid));\n  border-color: transparent;\n  color: var(--dsw-alias-label-primary-foreground, #fff);\n  font-weight: 600;\n}\n.dshpp-page .dshpp-btn-primary:hover:not(:disabled) {\n  background: var(--dsw-alias-button-primary-hover, var(--dshpp-solid-hover));\n  border-color: transparent;\n}\n.dshpp-page .dshpp-btn-solid-danger {\n  background: var(--dshpp-solid-danger);\n  border-color: var(--dshpp-solid-danger);\n  color: #fff;\n}\n.dshpp-page .dshpp-btn-solid-danger:hover:not(:disabled) {\n  background: var(--dshpp-solid-danger-hover);\n  border-color: var(--dshpp-solid-danger-hover);\n}\n.dshpp-page .dshpp-btn-danger {\n  color: var(--dshpp-bad);\n  border-color: color-mix(in srgb, var(--dshpp-bad) 40%, transparent);\n}\n.dshpp-page .dshpp-btn-tiny {\n  padding: 3px 8px;\n  font-size: 0.82em;\n}\n\n.dshpp-page .dshpp-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 8px;\n  border-radius: 999px;\n  font-size: 0.8em;\n  border: 1px solid var(--dshpp-line);\n  color: var(--dshpp-mute);\n}\n.dshpp-page .dshpp-pill.is-ok {\n  color: var(--dshpp-ok);\n  border-color: color-mix(in srgb, var(--dshpp-ok) 35%, transparent);\n}\n.dshpp-page .dshpp-pill.is-wait {\n  color: var(--dshpp-warn);\n  border-color: color-mix(in srgb, var(--dshpp-warn) 35%, transparent);\n}\n.dshpp-page .dshpp-pill.is-bad {\n  color: var(--dshpp-bad);\n  border-color: color-mix(in srgb, var(--dshpp-bad) 40%, transparent);\n}\n\n.dshpp-page .dshpp-table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 0.86em;\n}\n.dshpp-page .dshpp-table th,\n.dshpp-page .dshpp-table td {\n  text-align: left;\n  padding: 7px 10px;\n  border-bottom: 1px solid var(--dshpp-line);\n  vertical-align: top;\n  overflow-wrap: anywhere;\n}\n.dshpp-page .dshpp-table th {\n  color: var(--dshpp-mute);\n  font-weight: 500;\n  font-size: 0.95em;\n}\n.dshpp-page .dshpp-group-h {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  width: 100%;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  padding: 8px 0;\n  cursor: pointer;\n}\n.dshpp-page .dshpp-count {\n  color: var(--dshpp-mute);\n  font-size: 0.85em;\n}\n\n/* \u6F14\u7EC3\u53F0\u5360\u6EE1\u5269\u4F59\u9AD8\u5EA6 */\n.dshpp-page-drill {\n  min-height: 60vh;\n}\n.dshpp-page-drill .rt-dock.rt-embedded {\n  width: 100%;\n  min-width: 0;\n}\n\n.dshpp-page-foot {\n  margin-top: 28px;\n  padding-top: 14px;\n  border-top: 1px solid var(--dshpp-line);\n  font-size: 0.8em;\n  color: var(--dshpp-mute);\n}\n\n/* \u540D\u8BCD\u89E3\u91CA\uFF1A\u6807\u9898\u540E\u9762\u7684\u5C0F\u95EE\u53F7 */\n.dshpp-help {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n}\n.dshpp-help-btn {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  color: var(--dshpp-mute);\n  font: inherit;\n  font-size: 0.85em;\n  line-height: 1;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  border: 1px solid var(--dshpp-line);\n  cursor: help;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n}\n.dshpp-help-btn:hover,\n.dshpp-help-btn[aria-expanded="true"] {\n  color: var(--dshpp-fg);\n  border-color: var(--dshpp-line-strong);\n  background: var(--dshpp-bg-2);\n}\n.dshpp-tip {\n  position: absolute;\n  left: 0;\n  top: calc(100% + 6px);\n  z-index: 2147483000;\n  width: max-content;\n  max-width: min(340px, 70vw);\n  padding: 9px 11px;\n  border-radius: 8px;\n  border: 1px solid var(--dshpp-line);\n  background: var(--dsw-alias-bg-overlay, canvas);\n  color: var(--dshpp-fg);\n  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);\n  font-size: 0.82em;\n  line-height: 1.6;\n  white-space: normal;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n.dshpp-tip b {\n  font-weight: 600;\n}\n\n.dshpp-page .dshpp-warn {\n  margin: 10px 0 0;\n  padding: 8px 12px;\n  border-radius: 8px;\n  border: 1px solid color-mix(in srgb, var(--dshpp-warn) 45%, transparent);\n  color: var(--dshpp-warn);\n  background: color-mix(in srgb, var(--dshpp-warn) 10%, transparent);\n  font-size: 0.86em;\n}\n\n/* \u64CD\u4F5C\u6761\uFF1A\u6700\u5E38\u7528\u7684\u300C\u5E94\u7528\u300D\u56FA\u5B9A\u5728\u5185\u5BB9\u533A\u9876\u90E8 */\n.dshpp-page .dshpp-actions {\n  position: sticky;\n  top: 0;\n  z-index: 5;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px;\n  padding: 10px 0 12px;\n  margin: -4px 0 6px;\n  background: linear-gradient(\n    var(--dsw-alias-bg-base, canvas) 78%,\n    transparent\n  );\n  backdrop-filter: blur(2px);\n  border-bottom: 1px solid var(--dshpp-line);\n}\n.dshpp-page .dshpp-actions .dshpp-pill {\n  margin-left: auto;\n}\n\n/* \u6307\u6807\uFF1A\u4E09\u5217\u7D27\u51D1 */\n.dshpp-page .dshpp-metrics {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));\n  gap: 10px;\n  margin: 4px 0 2px;\n}\n.dshpp-page .dshpp-metric {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 10px;\n  padding: 10px 12px;\n  background: var(--dshpp-bg-2);\n  min-width: 0;\n}\n.dshpp-page .dshpp-metric b {\n  display: block;\n  font-size: 1.05em;\n  font-weight: 600;\n  margin-bottom: 2px;\n  overflow-wrap: anywhere;\n}\n.dshpp-page .dshpp-metric span {\n  color: var(--dshpp-mute);\n  font-size: 0.82em;\n}\n\n/* \u6298\u53E0\u5757\uFF1A\u8865\u4E01\u660E\u7EC6 / \u7EF4\u62A4 / \u81EA\u68C0 */\n.dshpp-page .dshpp-fold,\n.dshpp-page .dshpp-fold-inline {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 10px;\n  background: var(--dshpp-bg);\n  padding: 0 12px;\n}\n.dshpp-page .dshpp-fold > summary,\n.dshpp-page .dshpp-fold-inline > summary {\n  cursor: pointer;\n  padding: 10px 0;\n  font-size: 0.92em;\n  color: var(--dshpp-fg);\n  list-style: none;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.dshpp-page .dshpp-fold > summary::-webkit-details-marker,\n.dshpp-page .dshpp-fold-inline > summary::-webkit-details-marker {\n  display: none;\n}\n.dshpp-page .dshpp-fold > summary::before,\n.dshpp-page .dshpp-fold-inline > summary::before {\n  content: "\u25B8";\n  color: var(--dshpp-mute);\n  font-size: 0.9em;\n  transition: transform 0.12s ease;\n}\n.dshpp-page .dshpp-fold[open] > summary::before,\n.dshpp-page .dshpp-fold-inline[open] > summary::before {\n  transform: rotate(90deg);\n}\n.dshpp-page .dshpp-fold > summary b,\n.dshpp-page .dshpp-fold-inline > summary b {\n  color: var(--dshpp-mute);\n  font-weight: 500;\n  margin-left: auto;\n}\n\n.dshpp-page .dshpp-health-fold {\n  border-radius: 12px;\n  padding: 0 16px;\n}\n.dshpp-page .dshpp-health-fold > summary {\n  font-weight: 600;\n}\n.dshpp-page .dshpp-health-fold > summary .dshpp-health-status {\n  font-weight: 600;\n  text-align: right;\n}\n.dshpp-page .dshpp-health-fold > summary .dshpp-health-status.is-ok {\n  color: var(--dshpp-ok, #2e7d32);\n}\n.dshpp-page .dshpp-health-fold > summary .dshpp-health-status.is-warn {\n  color: var(--dshpp-warn, #b26a00);\n}\n.dshpp-page .dshpp-health-body {\n  min-width: 0;\n  padding: 0 0 14px;\n}\n.dshpp-page .dshpp-health-body > h4 {\n  margin: 14px 0 4px;\n  font-size: 0.92em;\n  font-weight: 600;\n}\n\n/* \u72B6\u6001\u884C\uFF08\u81EA\u68C0 / \u5F3A\u5316\u6BB5\uFF09 */\n.dshpp-page .dshpp-line {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  flex-wrap: wrap;\n  padding: 6px 0;\n}\n.dshpp-page .dshpp-line + .dshpp-line {\n  border-top: 1px solid var(--dshpp-line);\n}\n.dshpp-page .dshpp-line-main {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 0.92em;\n  min-width: 0;\n}\n.dshpp-page .dshpp-line-main b {\n  font-weight: 600;\n}\n.dshpp-page .dshpp-fold-inline {\n  border: 0;\n  padding: 0;\n  background: transparent;\n}\n.dshpp-page .dshpp-fold-inline > summary {\n  padding: 2px 0;\n  color: var(--dshpp-mute);\n  font-size: 0.86em;\n}\n.dshpp-page .dshpp-fold-inline[open] {\n  flex-basis: 100%;\n}\n\n/* \u9010\u5C42\u81EA\u68C0\uFF1A\u4E24\u5217/\u591A\u5217\u7F51\u683C\uFF0C\u4E0D\u518D\u4E00\u6761\u4E00\u884C */\n.dshpp-page .dshpp-checks {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));\n  gap: 2px 14px;\n  padding: 6px 0 10px;\n}\n.dshpp-page .dshpp-check {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 0.84em;\n  min-width: 0;\n  padding: 2px 0;\n}\n.dshpp-page .dshpp-check.is-bad {\n  color: var(--dshpp-bad);\n}\n.dshpp-page .dshpp-check-name {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-width: 0;\n}\n.dshpp-page .dshpp-check-val {\n  margin-left: auto;\n  color: var(--dshpp-mute);\n  font-variant-numeric: tabular-nums;\n}\n\n/* \u72B6\u6001\u9875 hero\uFF1A\u4E00\u773C\u770B\u5230"\u73B0\u5728\u4EC0\u4E48\u72B6\u6001\u3001\u4E0B\u4E00\u6B65\u70B9\u54EA" */\n.dshpp-page .dshpp-hero {\n  border: 1px solid var(--dshpp-line);\n  border-radius: 12px;\n  background: var(--dshpp-bg);\n  padding: 16px 18px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.dshpp-page .dshpp-hero-state {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 1.02em;\n  min-width: 0;\n}\n.dshpp-page .dshpp-hero-state b {\n  font-weight: 600;\n}\n.dshpp-page .dshpp-hero-sub {\n  margin-left: auto;\n  color: var(--dshpp-mute);\n  font-size: 0.82em;\n}\n.dshpp-page .dshpp-hero-actions {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px;\n}\n.dshpp-page .dshpp-btn-lead {\n  padding: 9px 20px;\n  font-size: 0.98em;\n  font-weight: 600;\n  border-radius: 10px;\n}\n.dshpp-page .dshpp-hero-hint {\n  margin: 0;\n  color: var(--dshpp-mute);\n  font-size: 0.84em;\n  line-height: 1.6;\n}\n.dshpp-check.is-warn {\n  color: var(--dshpp-warn);\n}\n\n.dshpp-page .dshpp-probe-msg {\n  margin: 6px 0 0;\n  padding: 8px 10px;\n  border-radius: 8px;\n  border: 1px dashed var(--dshpp-line);\n  background: var(--dshpp-bg-2);\n  font-size: 0.82em;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n\n/* Case \u9875\u7B7E */\n.dshpp-case-list{display:flex;flex-direction:column;gap:6px;margin:12px 0}\n.dshpp-case-row{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:10px 12px;border:1px solid var(--dshpp-line);border-radius:8px;background:var(--dshpp-bg-2);color:var(--dshpp-fg);cursor:pointer}\n.dshpp-case-row.is-on{border-color:var(--dshpp-accent)}\n.dshpp-case-row span{font-size:.82em;color:var(--dshpp-mute)}\n.dshpp-case-detail h4{margin:14px 0 6px}\n.dshpp-case-detail ul{margin:0;padding-left:18px}\n\n.dshpp-health-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }\n.dshpp-health-row .dshpp-ok { color: var(--dshpp-ok, #2e7d32); }\n.dshpp-health-row .dshpp-warn { color: var(--dshpp-warn, #b26a00); }\n';
 
+// src/styles/glass.css
+var glass_default = `/* Frosted surfaces: translucent light, a fine rim, and an opaque-enough reading plane.
+   Use the host's palette; no remote font, image, request, or layout dependency. */
+:is(.dshpp-page.dshpp-frosted, .dshpp-root.dshpp-frosted) {
+  --dshpp-glass-sheen: color-mix(
+    in srgb,
+    var(--dshpp-fg, currentColor) 4%,
+    transparent
+  );
+  --dshpp-glass-face: color-mix(
+    in srgb,
+    var(--dsw-alias-bg-layer-1, #f6f4ef) 90%,
+    transparent
+  );
+  --dshpp-glass-well: color-mix(
+    in srgb,
+    var(--dsw-alias-bg-layer-1, #f6f4ef) 73%,
+    transparent
+  );
+  --dshpp-glass-rim: color-mix(
+    in srgb,
+    var(--dshpp-fg, currentColor) 19%,
+    transparent
+  );
+  --dshpp-glass-shadow: 0 10px 28px -16px rgb(0 0 0 / 32%);
+  --dshpp-glass-saturation: 130%;
+  --dshpp-glass-radius: 18px;
+  --dshpp-well-radius: 12px;
+  --dshpp-accent: var(
+    --dsw-alias-brand-primary,
+    var(--dshpp-edition-accent, #4d6bfe)
+  );
+  position: relative;
+  isolation: isolate;
+  color: var(--dshpp-fg);
+}
+:is(.dshpp-page, .dshpp-root).dshpp-frosted {
+  --dshpp-fg: var(--dsw-alias-label-primary, var(--dshpp-ink, #1a1916));
+  /* Hosts may pin a light desktop theme while the OS/engine color scheme is dark. */
+  --dshpp-mute: var(
+    --dsw-alias-label-secondary,
+    color-mix(in srgb, var(--dshpp-fg) 76%, #9a9488)
+  );
+  --dshpp-accent-ink: #fffaf3;
+  --dshpp-cta: color-mix(
+    in srgb,
+    var(--dshpp-accent) 78%,
+    var(--dsw-alias-button-primary-fill, #4c5e69)
+  );
+  --dshpp-paper: var(--dshpp-glass-face);
+  --dshpp-bg-2: var(--dshpp-glass-well);
+  --dshpp-line: var(--dshpp-glass-rim);
+  overflow-x: hidden;
+}
+.dshpp-page.dshpp-frosted {
+  background: transparent;
+  scrollbar-color: color-mix(in srgb, var(--dshpp-fg) 24%, transparent)
+    transparent;
+  scrollbar-width: thin;
+}
+.dshpp-page.dshpp-frosted::before,
+.dshpp-root.dshpp-frosted::before,
+.dshpp-page.dshpp-frosted::after,
+.dshpp-root.dshpp-frosted::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  filter: blur(50px);
+  opacity: 0.16;
+}
+.dshpp-page.dshpp-frosted::before,
+.dshpp-root.dshpp-frosted::before {
+  top: -250px;
+  right: -110px;
+  background: var(--dshpp-accent);
+}
+.dshpp-page.dshpp-frosted::after,
+.dshpp-root.dshpp-frosted::after {
+  top: 38%;
+  left: -280px;
+  background: color-mix(
+    in srgb,
+    var(--dshpp-accent) 68%,
+    var(--dshpp-ok, #1f7a45)
+  );
+}
+.dshpp-page.dshpp-frosted > *,
+.dshpp-root.dshpp-frosted > * {
+  position: relative;
+}
+/* Put the tint behind the page content so backdrop-filter has texture to refract. */
+.dshpp-page.dshpp-frosted
+  > :is(
+    .dshpp-page-head,
+    .dshpp-strip,
+    .dshpp-page-tabs,
+    .dshpp-page-body,
+    .dshpp-page-foot
+  ),
+.dshpp-root.dshpp-frosted
+  > :is(.dshpp-native-head, .dshpp-native-nav, .dshpp-native-content) {
+  z-index: 0;
+}
+.dshpp-page.dshpp-frosted > style,
+.dshpp-root.dshpp-frosted > style {
+  position: absolute;
+}
+/* Header and navigation float as a compact, layered piece of the same glass. */
+:is(.dshpp-page, .dshpp-root).dshpp-frosted
+  :is(.dshpp-page-head, .dshpp-native-head) {
+  margin: 28px 28px 0;
+}
+.dshpp-page.dshpp-frosted .dshpp-page-head {
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 10px;
+}
+.dshpp-page.dshpp-frosted .dshpp-page-title h1,
+.dshpp-native.dshpp-frosted .dshpp-native-head h2 {
+  font-size: clamp(25px, 4vw, 34px);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.dshpp-page.dshpp-frosted .dshpp-page-title p,
+.dshpp-native.dshpp-frosted .dshpp-native-head p {
+  margin-top: 5px;
+  color: var(--dshpp-mute);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.dshpp-page.dshpp-frosted .dshpp-page-glyph {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  border: 1px solid var(--dshpp-glass-rim);
+  background: var(--dshpp-glass-face);
+  box-shadow:
+    var(--dshpp-glass-shadow),
+    inset 0 1px 0 var(--dshpp-glass-sheen);
+}
+.dshpp-page.dshpp-frosted .dshpp-page-ver,
+.dshpp-native.dshpp-frosted .dshpp-native-badge {
+  font-family: var(--dshpp-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.dshpp-page.dshpp-frosted .dshpp-page-ver {
+  padding: 0 7px;
+  border-radius: 99px;
+  background: var(--dshpp-glass-well);
+  line-height: 1.65;
+}
+.dshpp-page.dshpp-frosted .dshpp-strip {
+  align-items: center;
+  gap: 9px 16px;
+  margin: 14px 24px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--dshpp-glass-rim);
+  border-radius: var(--dshpp-well-radius);
+  background: var(--dshpp-glass-well);
+  box-shadow: inset 0 1px 0 var(--dshpp-glass-sheen);
+  backdrop-filter: blur(14px) saturate(var(--dshpp-glass-saturation));
+  -webkit-backdrop-filter: blur(14px) saturate(var(--dshpp-glass-saturation));
+}
+.dshpp-page.dshpp-frosted .dshpp-strip-item {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.dshpp-page.dshpp-frosted .dshpp-strip-item b,
+.dshpp-page.dshpp-frosted
+  :is(.dshpp-card, .dshpp-panel, .dshpp-metric, .dshpp-fold)
+  b {
+  font-variant-numeric: tabular-nums;
+}
+:is(.dshpp-page, .dshpp-root).dshpp-frosted
+  :is(.dshpp-page-tabs, .dshpp-native-nav) {
+  flex-shrink: 0;
+  gap: 4px;
+  padding: 5px;
+  scrollbar-width: none;
+  border: 1px solid var(--dshpp-glass-rim);
+  border-radius: var(--dshpp-well-radius);
+  background: var(--dshpp-glass-well);
+  box-shadow:
+    var(--dshpp-glass-shadow),
+    inset 0 1px 0 var(--dshpp-glass-sheen);
+  backdrop-filter: blur(18px) saturate(var(--dshpp-glass-saturation));
+  -webkit-backdrop-filter: blur(18px) saturate(var(--dshpp-glass-saturation));
+}
+.dshpp-page.dshpp-frosted .dshpp-page-tabs {
+  margin: 0 24px;
+}
+.dshpp-page.dshpp-frosted .dshpp-page-tabs,
+.dshpp-root.dshpp-frosted .dshpp-native-nav {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-color: color-mix(in srgb, var(--dshpp-fg) 28%, transparent)
+    transparent;
+  scrollbar-width: thin;
+}
+.dshpp-root.dshpp-frosted .dshpp-native-nav {
+  margin: 5px 16px 0;
+}
+:is(.dshpp-page, .dshpp-root).dshpp-frosted summary {
+  color: var(--dshpp-fg);
+}
+:is(.dshpp-page, .dshpp-root).dshpp-frosted
+  :is(.dshpp-page-tabs, .dshpp-native-nav)
+  button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition:
+    background-color 180ms,
+    border-color 180ms,
+    color 180ms;
+}
+:is(.dshpp-page, .dshpp-root).dshpp-frosted
+  :is(.dshpp-page-tabs, .dshpp-native-nav)
+  button:hover {
+  color: var(--dshpp-fg);
+  background: color-mix(in srgb, var(--dshpp-fg) 6%, transparent);
+}
+.dshpp-page.dshpp-frosted .dshpp-page-tabs button[aria-selected="true"],
+.dshpp-root.dshpp-frosted .dshpp-native-nav button[aria-pressed="true"] {
+  color: var(--dshpp-fg);
+  border-color: var(--dshpp-glass-rim);
+  border-bottom-color: var(--dshpp-glass-rim);
+  background: var(--dshpp-glass-face);
+  box-shadow:
+    0 4px 12px -6px rgb(0 0 0 / 24%),
+    inset 0 1px 0 var(--dshpp-glass-sheen);
+  font-weight: 650;
+}
+:is(.dshpp-page, .dshpp-root).dshpp-frosted
+  :is(.dshpp-page-tabs, .dshpp-native-nav)
+  button:focus-visible,
+.dshpp-frosted .dshpp-page > summary:focus-visible,
+.dshpp-root .dshpp-native summary:focus-visible {
+  outline: 2px solid var(--dshpp-accent);
+  outline-offset: 2px;
+}
+.dshpp-page.dshpp-frosted .dshpp-page-body {
+  gap: 12px;
+  padding-top: 0;
+}
+.dshpp-root.dshpp-frosted .dshpp-native-content {
+  padding: 12px 16px 24px;
+  scrollbar-color: color-mix(in srgb, var(--dshpp-fg) 24%, transparent)
+    transparent;
+  scrollbar-width: thin;
+}
+/* Main reading surfaces. More opaque than controls, with fine highlight and shade. */
+:is(.dshpp-page, .dshpp-root).dshpp-frosted
+  :is(
+    .dshpp-card,
+    .dshpp-panel,
+    .dshpp-hero,
+    .dshpp-fold,
+    .dshpp-surface,
+    .dshpp-health-fold,
+    .dshpp-layout-details,
+    .dshpp-case-list > .dshpp-case-row,
+    .dshpp-case-detail
+  ) {
+  background: var(--dshpp-glass-face);
+  border: 1px solid var(--dshpp-glass-rim);
+  box-shadow:
+    var(--dshpp-glass-shadow),
+    inset 0 1px 0 var(--dshpp-glass-sheen);
+  backdrop-filter: blur(19px) saturate(var(--dshpp-glass-saturation));
+  -webkit-backdrop-filter: blur(19px)
+    saturate(var(--dshpp-glass-saturation));
+}
+:is(.dshpp-page, .dshpp-root).dshpp-frosted
+  :is(.dshpp-card, section.dshpp-panel, .dshpp-hero, .dshpp-surface) {
+  border-radius: var(--dshpp-glass-radius);
+}
+.dshpp-page.dshpp-frosted
+  :is(.dshpp-card, section.dshpp-panel, .dshpp-surface) {
+  padding: 18px;
+}
+.dshpp-root.dshpp-frosted
+  :is(.dshpp-card, section.dshpp-panel, .dshpp-surface) {
+  padding: 16px;
+}
+.dshpp-root.dshpp-frosted .dshpp-native .dshpp-panel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.dshpp-page.dshpp-frosted .dshpp-panel {
+  gap: 12px;
+}
+.dshpp-page.dshpp-frosted > .dshpp-warn,
+.dshpp-page.dshpp-frosted .dshpp-layout-details {
+  margin-left: 26px;
+  margin-right: 26px;
+}
+.dshpp-page.dshpp-frosted > .dshpp-layout-details {
+  padding: 6px 14px;
+  border-radius: var(--dshpp-well-radius);
+}
+.dshpp-card:is(.dshpp-health-fold, .dshpp-fold) {
+  --dshpp-glass-face: color-mix(
+    in srgb,
+    var(--dshpp-bg, #f6f4ef) 76%,
+    transparent
+  );
+}
+.dshpp-frosted
+  :is(.dshpp-health-fold, .dshpp-fold, .dshpp-panel)
+  > h3:first-child,
+.dshpp-frosted .dshpp-card > h3:first-child {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.dshpp-page.dshpp-frosted :is(.dshpp-fold, .dshpp-health-fold) {
+  padding: 0 16px;
+}
+.dshpp-page.dshpp-frosted .dshpp-fold:not(.dshpp-health-fold) {
+  border-radius: var(--dshpp-well-radius);
+}
+.dshpp-page.dshpp-frosted :is(.dshpp-fold, .dshpp-health-fold) > summary {
+  min-height: 42px;
+  padding: 9px 0;
+}
+.dshpp-page.dshpp-frosted .dshpp-health-fold > summary .dshpp-health-status {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  font-size: 11px;
+  font-weight: 550;
+}
+.dshpp-page.dshpp-frosted .dshpp-health-body {
+  border-top: 1px solid color-mix(in srgb, var(--dshpp-fg) 9%, transparent);
+  padding-top: 12px;
+}
+.dshpp-frosted .dshpp-health-row {
+  align-items: baseline;
+  gap: 16px;
+  padding: 6px 0;
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.dshpp-frosted .dshpp-health-row > span {
+  flex: 0 0 auto;
+  max-width: 42%;
+  color: var(--dshpp-mute);
+  font-family: var(--dshpp-mono);
+}
+.dshpp-frosted .dshpp-health-row > b {
+  text-align: right;
+  font-weight: 550;
+}
+.dshpp-frosted .dshpp-metric,
+.dshpp-frosted
+  :is(.dshpp-well, .dshpp-active, .dshpp-ask, .dshpp-field, .dshpp-area) {
+  background-color: var(--dshpp-glass-well);
+}
+.dshpp-frosted .dshpp-metric {
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--dshpp-fg) 12%, transparent);
+  border-radius: var(--dshpp-well-radius);
+  box-shadow: inset 0 1px 0 var(--dshpp-glass-sheen);
+}
+.dshpp-frosted .dshpp-page .dshpp-area {
+  min-height: 240px;
+  padding: 12px 14px;
+}
+.dshpp-frosted .dshpp-editor {
+  border-color: var(--dshpp-glass-rim);
+  border-radius: var(--dshpp-glass-radius);
+  background: var(--dshpp-glass-well);
+  box-shadow: inset 0 1px 0 var(--dshpp-glass-sheen);
+}
+.dshpp-frosted .dshpp-metric b {
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.dshpp-frosted .dshpp-metric span {
+  font-size: 11px;
+  color: var(--dshpp-mute);
+}
+.dshpp-page.dshpp-frosted .dshpp-actions {
+  top: 8px;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 0;
+  border: 1px solid var(--dshpp-glass-rim);
+  border-radius: 14px;
+  background: var(--dshpp-glass-face);
+  box-shadow:
+    var(--dshpp-glass-shadow),
+    inset 0 1px 0 var(--dshpp-glass-sheen);
+  backdrop-filter: blur(19px) saturate(var(--dshpp-glass-saturation));
+  -webkit-backdrop-filter: blur(19px) saturate(var(--dshpp-glass-saturation));
+}
+.dshpp-page.dshpp-frosted .dshpp-actions .dshpp-pill {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.dshpp-page.dshpp-frosted > .dshpp-warn + .dshpp-warn {
+  margin-top: -6px;
+}
+.dshpp-frosted
+  :is(
+    .dshpp-btn,
+    .dshpp-icon-btn,
+    .dshpp-hbtn,
+    .dshpp-ruleitem,
+    .dshpp-case-row,
+    .dshpp-cwd-item
+  ) {
+  transition:
+    background-color 180ms,
+    border-color 180ms,
+    box-shadow 180ms,
+    color 180ms;
+}
+.dshpp-frosted
+  :is(.dshpp-page, .dshpp-root)
+  :is(.dshpp-btn, .dshpp-icon-btn, .dshpp-hbtn) {
+  border-radius: 9px;
+  box-shadow: inset 0 1px 0 var(--dshpp-glass-sheen);
+}
+.dshpp-page.dshpp-frosted :is(.dshpp-btn, .dshpp-icon-btn, .dshpp-hbtn) {
+  min-height: 34px;
+}
+.dshpp-frosted
+  :is(
+    .dshpp-btn:not(.dshpp-btn-primary):not(.dshpp-btn-solid-danger),
+    .dshpp-icon-btn,
+    .dshpp-hbtn
+  ) {
+  color: var(--dshpp-fg);
+  border-color: var(--dshpp-glass-rim);
+  background: var(--dshpp-glass-well);
+}
+.dshpp-frosted
+  :is(
+    .dshpp-btn:not(.dshpp-btn-primary):not(.dshpp-btn-solid-danger),
+    .dshpp-icon-btn,
+    .dshpp-hbtn
+  ):hover:not(:disabled) {
+  border-color: color-mix(
+    in srgb,
+    var(--dshpp-accent) 40%,
+    var(--dshpp-glass-rim)
+  );
+  background: color-mix(
+    in srgb,
+    var(--dshpp-accent) 12%,
+    var(--dshpp-glass-well)
+  );
+}
+.dshpp-frosted
+  :is(.dshpp-btn, .dshpp-icon-btn, .dshpp-hbtn)
+  .dshpp-button-label {
+  line-height: 1.2;
+}
+.dshpp-frosted .dshpp-btn-tiny,
+.dshpp-root.dshpp-frosted .dshpp-btn {
+  min-height: 28px;
+}
+.dshpp-page.dshpp-frosted :is(.dshpp-btn-danger, .dshpp-btn-solid-danger) {
+  color: #fff;
+  background: #a63b3b;
+  border-color: #a63b3b;
+}
+.dshpp-frosted :is(.dshpp-btn-primary, .rt .rt-btn-primary) {
+  color: var(--dshpp-accent-ink);
+  background: var(--dshpp-cta);
+  border-color: var(--dshpp-cta);
+  text-shadow: none;
+}
+.dshpp-frosted :is(.dshpp-btn-primary, .rt .rt-btn-primary):disabled {
+  opacity: 1;
+  color: var(--dshpp-accent-ink);
+  background: color-mix(
+    in srgb,
+    var(--dshpp-cta) 46%,
+    var(--dshpp-glass-well)
+  );
+  border-color: var(--dshpp-glass-rim);
+}
+.dshpp-frosted :is(.dshpp-btn-primary, .rt .rt-btn-primary):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--dshpp-cta) 88%, #fff);
+}
+.dshpp-page.dshpp-frosted
+  :is(.dshpp-btn-danger, .dshpp-btn-solid-danger):hover:not(:disabled) {
+  background: #bd4747;
+  border-color: #bd4747;
+}
+.dshpp-frosted
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea
+  ) {
+  border: 1px solid var(--dshpp-glass-rim);
+  border-radius: 9px;
+  background-color: var(--dshpp-glass-well);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 7%);
+  color: var(--dshpp-fg);
+}
+.dshpp-frosted ::placeholder {
+  color: var(--dshpp-mute);
+  opacity: 0.82;
+}
+.dshpp-frosted :is(.dshpp-btn-primary, .rt .rt-btn-primary) {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 16%),
+    0 4px 9px -6px rgb(0 0 0 / 48%);
+}
+.dshpp-frosted
+  :is(.dshpp-pill, .dshpp-cwd-badge, .dshpp-edition, .dshpp-table tr) {
+  font-variant-numeric: tabular-nums;
+}
+.dshpp-page.dshpp-frosted .dshpp-pill {
+  gap: 5px;
+  padding: 3px 9px;
+  border-color: var(--dshpp-glass-rim);
+  background: var(--dshpp-glass-well);
+  font-size: 11px;
+}
+.dshpp-page.dshpp-frosted .dshpp-note:not(.dshpp-warn) {
+  color: var(--dshpp-mute);
+  font-size: 0.84em;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.dshpp-page.dshpp-frosted .dshpp-page-foot {
+  padding: 14px 2px 0;
+  margin: 4px 0 0;
+  border-color: color-mix(in srgb, var(--dshpp-fg) 12%, transparent);
+  font-size: 11px;
+  letter-spacing: 0.01em;
+}
+.dshpp-frosted .dshpp-tip {
+  color: var(--dshpp-fg);
+  background: color-mix(in srgb, var(--dshpp-bg, #f6f4ef) 94%, transparent);
+  border: 1px solid var(--dshpp-glass-rim);
+  border-radius: var(--dshpp-well-radius);
+  box-shadow:
+    0 12px 26px -10px rgb(0 0 0 / 35%),
+    inset 0 1px 0 var(--dshpp-glass-sheen);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+/* Dialogs live outside the settings roots. Keep them legible over whatever is open. */
+:root {
+  --dshpp-vitre-ink: var(--dsw-alias-label-primary, #1a1916);
+  --dshpp-vitre-line: color-mix(
+    in srgb,
+    var(--dshpp-vitre-ink) 20%,
+    transparent
+  );
+  --dshpp-vitre-face: color-mix(
+    in srgb,
+    var(--dsw-alias-bg-layer-1, #f6f4ef) 90%,
+    transparent
+  );
+  --dshpp-vitre-shadow: 0 24px 64px -24px rgb(0 0 0 / 50%);
+}
+:where(
+  .dshpp-auth-mask:has(> .dshpp-auth-modal, > .dshpp-env-adapt-card),
+.dshpp-probe-mask,
+.dshpp-welcome-mask
+) {
+  background: rgb(20 21 25 / 32%);
+  backdrop-filter: blur(10px) saturate(115%);
+  -webkit-backdrop-filter: blur(10px) saturate(115%);
+}
+:where(.dshpp-auth-modal, .dshpp-env-adapt-card, .dshpp-probe-card) {
+  border: 1px solid var(--dshpp-vitre-line);
+  border-radius: 20px;
+  background: var(--dshpp-vitre-fallback, var(--dshpp-vitre-face));
+  box-shadow:
+    var(--dshpp-vitre-shadow),
+    inset 0 1px 0 rgb(255 255 255 / 18%);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  :where(.dshpp-auth-modal, .dshpp-env-adapt-card, .dshpp-probe-card) {
+    background: var(--dshpp-vitre-face);
+  }
+}
+.dshpp-auth-mask:has(> .dshpp-auth-modal) > .dshpp-auth-modal { color: var(--dshpp-vitre-ink); }
+.dshpp-welcome-mask .dshpp-welcome-card {
+  border: 1px solid var(--dshpp-vitre-line);
+  border-radius: 20px;
+  background: color-mix(
+    in srgb,
+    var(--dsw-alias-bg-layer-1, #f6f4ef) 84%,
+    transparent
+  );
+  box-shadow:
+    var(--dshpp-vitre-shadow),
+    inset 0 1px 0 rgb(255 255 255 / 18%);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+.dshpp-welcome-card :is(.dshpp-welcome-warn, .dshpp-welcome-ops button) {
+  border-radius: 10px;
+}
+/* Auto-sized panels start at the screen edge with a breathing gutter. */
+.dshpp-page.dshpp-frosted {
+  padding: 0 0 26px;
+}
+.dshpp-page.dshpp-frosted .dshpp-page-body {
+  margin: 0 24px;
+}
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .dshpp-frosted {
+    --dshpp-glass-face: var(--dshpp-bg, #f6f4ef);
+    --dshpp-glass-well: color-mix(
+      in srgb,
+      var(--dshpp-bg, #f6f4ef) 92%,
+      var(--dshpp-fg, currentColor)
+    );
+  }
+  .dshpp-auth-mask:has(> .dshpp-auth-modal, > .dshpp-env-adapt-card),
+  .dshpp-probe-mask,
+  .dshpp-welcome-mask {
+    background: rgb(20 21 25 / 52%);
+  }
+  :where(.dshpp-auth-modal, .dshpp-env-adapt-card, .dshpp-probe-card) {
+    background: var(--dsw-alias-bg-layer-1, #f6f4ef);
+    /* An opaque fallback with readable chrome, not a faded white pane in dark mode. */
+    color: var(--dshpp-vitre-ink);
+    /*
+    background: color-mix(
+      in srgb,
+      var(--dsw-alias-bg-layer-1, #f6f4ef) 96%,
+      transparent
+    );
+    */
+  }
+  .dshpp-welcome-card {
+    background: var(--dsw-alias-bg-layer-1, #f6f4ef);
+    color: var(--dshpp-vitre-ink);
+  }
+  .dshpp-page.dshpp-frosted::before,
+  .dshpp-page.dshpp-frosted::after,
+  .dshpp-root.dshpp-frosted::before,
+  .dshpp-root.dshpp-frosted::after {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .dshpp-page.dshpp-frosted .dshpp-page-body .dshpp-actions {
+    position: static;
+  }
+  .dshpp-frosted
+    :is(.dshpp-page, .dshpp-root.dshpp-frosted)
+    .dshpp-page-head
+    .dshpp-page-title {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .dshpp-frosted
+    :is(.dshpp-page, .dshpp-root.dshpp-frosted)
+    .dshpp-page-head
+    .dshpp-page-title
+    h1 {
+    overflow-wrap: anywhere;
+  }
+  .dshpp-frosted
+    .dshpp-page-head
+    > .dshpp-page-title
+    ~ :is(.dshpp-btn, .dshpp-icon-btn, button) {
+    min-height: 28px;
+  }
+  :is(.dshpp-page, .dshpp-root).dshpp-frosted
+    :is(.dshpp-page-head, .dshpp-native-head) {
+    margin: 18px 14px 0;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-strip {
+    margin: 10px 10px 0;
+    gap: 8px 12px;
+    padding: 10px;
+  }
+  :is(.dshpp-page, .dshpp-root).dshpp-frosted
+    :is(.dshpp-page-tabs, .dshpp-native-nav) {
+    margin: 0 10px;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-page-body {
+    margin: 0 10px;
+  }
+  .dshpp-root.dshpp-frosted .dshpp-native-content {
+    padding: 10px;
+  }
+  .dshpp-page.dshpp-frosted > .dshpp-warn,
+  .dshpp-page.dshpp-frosted > .dshpp-layout-details {
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+  .dshpp-page.dshpp-frosted
+    :is(.dshpp-card, section.dshpp-panel, .dshpp-surface) {
+    padding: 14px;
+  }
+  .dshpp-frosted .dshpp-health-row {
+    gap: 10px;
+  }
+  .dshpp-frosted .dshpp-health-row > b {
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dshpp-frosted *,
+  .dshpp-frosted *::before,
+  .dshpp-frosted *::after {
+    transition: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  :is(.dshpp-page, .dshpp-root).dshpp-frosted {
+    --dshpp-glass-face: var(--dshpp-bg, #f6f4ef);
+    --dshpp-glass-well: var(--dshpp-bg, #f6f4ef);
+    --dshpp-glass-rim: color-mix(
+      in srgb,
+      var(--dshpp-fg, currentColor) 55%,
+      transparent
+    );
+  }
+  .dshpp-page.dshpp-frosted::before,
+  .dshpp-page.dshpp-frosted::after,
+  .dshpp-root.dshpp-frosted::before,
+  .dshpp-root.dshpp-frosted::after {
+    display: none;
+  }
+}
+@media print {
+  .dshpp-frosted {
+    --dshpp-glass-face: white;
+    --dshpp-glass-well: white;
+    color: black;
+  }
+  .dshpp-frosted::before,
+  .dshpp-frosted::after {
+    display: none;
+  }
+}
+`;
+
 // src/shared/runtime-error.js
 function runtimeRepairDetails(report) {
   if (!report || report.ok !== false) return [];
@@ -13729,8 +14499,8 @@ function SettingsRoot(props = {}) {
   setTranslate(t);
   return h(
     "div",
-    { className: "dshpp-native dshpp-root" },
-    h("style", null, base_default + native_default),
+    { className: "dshpp-native dshpp-root dshpp-frosted" },
+    h("style", null, base_default + native_default + glass_default),
     h(
       "header",
       { className: "dshpp-native-head" },
@@ -14701,8 +15471,8 @@ function PurgePage() {
   const active = TABS.find((row) => row[0] === tab) || TABS[0];
   return h(
     "div",
-    { className: "dshpp-page" },
-    h("style", null, base_default + native_default + page_default),
+    { className: "dshpp-page dshpp-frosted" },
+    h("style", null, base_default + native_default + page_default + glass_default),
     h(
       "header",
       { className: "dshpp-page-head" },
@@ -14795,7 +15565,7 @@ function PurgePage() {
       ),
       tab === "drill" ? h(
         "div",
-        { className: "dshpp-sec dshpp-page-drill" },
+        { className: "dshpp-sec dshpp-page-drill dshpp-surface" },
         __dshPurgeDrill && __dshPurgeDrill.CSS ? h("style", { "data-dsh-purge-drill": "1" }, __dshPurgeDrill.CSS) : null,
         readDrillAuth() ? h(__dshPurgeDrill.Panel, { embedded: true }) : h(
           "div",
@@ -16086,7 +16856,7 @@ function PanelOverlays() {
   return h(
     import_react.default.Fragment,
     null,
-    h("style", null, base_default),
+    h("style", null, base_default + glass_default),
     // Restored from 1.1.71 apply(): shell.overlay carried the welcome notice
     // and the red-team environment gate next to the dock.
     h(WelcomeNotice, {
@@ -16094,7 +16864,11 @@ function PanelOverlays() {
       repo: "https://github.com/ATLASkkk9527/dsh-purge-fusion"
     }),
     h(EnvAdaptSendGate),
-    st.authOpen ? h(AuthGate, { pending: st.pending }) : null
+    h(
+      "div",
+      { className: "dshpp-root dshpp-frosted dshpp-overlay-slot" },
+      st.authOpen ? h(AuthGate, { pending: st.pending }) : null
+    )
   );
 }
 function apply(ctx) {

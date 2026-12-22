@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT — portions derived from MIT-licensed work; see LICENSE.
 import { h, react } from "./shared/react.js";
-import { PURGE_CSS } from "./styles/index.js";
+import { PURGE_CSS, GLASS_CSS } from "./styles/index.js";
 import { useDock, startGrantSync } from "./state/dock.js";
 import { AuthGate } from "./components/auth.js";
 import { NS, setTranslate, zh, en } from "./shared/locale.js";
@@ -43,7 +43,7 @@ export function PanelOverlays() {
   return h(
     react.Fragment,
     null,
-    h("style", null, PURGE_CSS),
+    h("style", null, PURGE_CSS + GLASS_CSS),
     // Restored from 1.1.71 apply(): shell.overlay carried the welcome notice
     // and the red-team environment gate next to the dock.
     h(WelcomeNotice, {
@@ -51,7 +51,11 @@ export function PanelOverlays() {
       repo: __RELEASE_URL__ || undefined,
     }),
     h(EnvAdaptSendGate),
-    st.authOpen ? h(AuthGate, { pending: st.pending }) : null,
+    h(
+      "div",
+      { className: "dshpp-root dshpp-frosted dshpp-overlay-slot" },
+      st.authOpen ? h(AuthGate, { pending: st.pending }) : null,
+    ),
   );
 }
 

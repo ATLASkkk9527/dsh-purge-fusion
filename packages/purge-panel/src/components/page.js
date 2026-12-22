@@ -2,7 +2,7 @@
 // drawer: same components, but laid out like a DSH settings page (host font,
 // host tokens, one column, explanations in "?" tips instead of paragraphs).
 import { h, useState, useEffect, useCallback } from "../shared/react.js";
-import { PURGE_CSS, NATIVE_CSS, PAGE_CSS } from "../styles/index.js";
+import { PURGE_CSS, NATIVE_CSS, PAGE_CSS, GLASS_CSS } from "../styles/index.js";
 import { useT } from "../shared/locale.js";
 import { healthSummary } from "../shared/health-summary.js";
 import { apiJson, unavailableStatus } from "../api/client.js";
@@ -396,8 +396,8 @@ export function PurgePage() {
   const active = TABS.find((row) => row[0] === tab) || TABS[0];
   return h(
     "div",
-    { className: "dshpp-page" },
-    h("style", null, PURGE_CSS + NATIVE_CSS + PAGE_CSS),
+    { className: "dshpp-page dshpp-frosted" },
+    h("style", null, PURGE_CSS + NATIVE_CSS + PAGE_CSS + GLASS_CSS),
     h(
       "header",
       { className: "dshpp-page-head" },
@@ -495,7 +495,7 @@ export function PurgePage() {
       tab === "drill"
         ? h(
             "div",
-            { className: "dshpp-sec dshpp-page-drill" },
+          { className: "dshpp-sec dshpp-page-drill dshpp-surface" },
             __dshPurgeDrill && __dshPurgeDrill.CSS
               ? h("style", { "data-dsh-purge-drill": "1" }, __dshPurgeDrill.CSS)
               : null,

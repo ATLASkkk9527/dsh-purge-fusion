@@ -3,7 +3,7 @@ import { CommunityMaintenance } from "./maintenance.js";
 import { h, useState, useEffect } from "../shared/react.js";
 import { setTranslate, useT } from "../shared/locale.js";
 import { apiJson } from "../api/client.js";
-import { PURGE_CSS, NATIVE_CSS } from "../styles/index.js";
+import { PURGE_CSS, NATIVE_CSS, GLASS_CSS } from "../styles/index.js";
 import { Btn } from "./primitives.js";
 import { PurgifySection } from "./settings-form.js";
 import { RulesSection } from "./rules.js";
@@ -99,8 +99,8 @@ export function SettingsRoot(props = {}) {
   setTranslate(t);
   return h(
     "div",
-    { className: "dshpp-native dshpp-root" },
-    h("style", null, PURGE_CSS + NATIVE_CSS),
+    { className: "dshpp-native dshpp-root dshpp-frosted" },
+    h("style", null, PURGE_CSS + NATIVE_CSS + GLASS_CSS),
     h(
       "header",
       { className: "dshpp-native-head" },
