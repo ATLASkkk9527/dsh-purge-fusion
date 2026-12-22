@@ -4,4 +4,4 @@ export { react };
 
 export const h = react.createElement;
 
-export const { useState, useEffect, useCallback, useRef, Component } = react;
+export const { useState, useEffect, useLayoutEffect, useCallback, useRef, Component } = react;

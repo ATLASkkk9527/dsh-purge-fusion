@@ -15,6 +15,7 @@ const code = buildSync({
   write: false,
   format: "cjs",
   platform: "browser",
+  define: { __COMMUNITY__: "true", __RELEASES_URL__: '""', __RELEASE_URL__: '""' },
   external: ["react", "react-dom"],
 }).outputFiles[0].text;
 function harness(result, applyStatus = 200) {
@@ -27,6 +28,8 @@ function harness(result, applyStatus = 200) {
     AbortController,
     setTimeout,
     clearTimeout,
+    setInterval,
+    clearInterval,
     window: {
       location: { origin: "http://test" },
       alert() {

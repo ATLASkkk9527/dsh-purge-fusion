@@ -22,6 +22,16 @@ test("the community page and settings share the frosted visual layer", () => {
   assert.match(css, /prefers-contrast/);
 });
 
+test("per-tab status, prompt and maintenance share one mounted settings editor", () => {
+  const page = read("packages/purge-panel/src/components/page.js");
+  const mounts = page.split("\n").filter((line) => /(?:__COMMUNITY__|!__COMMUNITY__)[^\n]*h\(PurgifySection/.test(line));
+  assert.equal(mounts.length, 3, "one mount for each shared shell view; no independent fork");
+  assert.ok(mounts[0].includes('h(PurgifySection, { page: shellPage, onStatus: mergeInfo })'));
+  assert.match(mounts[1], /!__COMMUNITY__ && visited\.prompt/);
+  assert.match(mounts[2], /!__COMMUNITY__ && visited\.more/);
+  assert.match(page, /if \(id === "status" \|\| id === "prompt" \|\| id === "more"\) setShellPage\(id\)/);
+});
+
 test("the bundle includes the frosted layer for both shells", () => {
   const entry = read("client.js");
   assert.ok(entry.includes("dshpp-root dshpp-frosted"));

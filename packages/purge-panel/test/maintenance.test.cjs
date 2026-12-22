@@ -1,10 +1,14 @@
-const { test } = require("node:test"),
+const { test, beforeEach } = require("node:test"),
   assert = require("node:assert/strict");
 const vm = require("node:vm"),
   path = require("node:path");
-const React = require("react"),
-  { create, act } = require("react-test-renderer");
 const { buildSync } = require("esbuild");
+const React = require("react");
+const { create, act } = require("react-test-renderer");
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+beforeEach(() => {
+  globalThis.fetch = globalThis.fetch || (() => { throw new Error("Missing fetch fixture"); });
+});
 const bundle = buildSync({
   entryPoints: [path.join(__dirname, "../src/components/maintenance.js")],
   bundle: true,
@@ -12,9 +16,11 @@ const bundle = buildSync({
   format: "cjs",
   platform: "browser",
   external: ["react", "react-dom"],
+  loader: { ".css": "text" },
   define: {
     __RELEASES_URL__: JSON.stringify(""),
     __RELEASE_URL__: JSON.stringify(""),
+    __COMMUNITY__: "true",
   },
 }).outputFiles[0].text;
 const backup = (id) => ({
@@ -22,54 +28,134 @@ const backup = (id) => ({
   created_at: "2026-10-18T00:00:00Z",
   plugins: [{ version: "1.6.3" }],
 });
+test("one checked update result drives the selection, then installs that version", async () => {
+  const stable = { channel: "stable", localVersion: "1.3.0", remoteVersion: "1.3.2", hasUpdate: true };
+  const row = (version, source, extra = {}) => ({ asset: "fixture.tgz", ref: `v${version}`, version, source, channel: "stable", ...extra });
+  const h = harness((c) => c.method === "GET" && c.url.endsWith("/community")
+    ? reply({ ok: true, backups: [], local_feed: "C:/fixture/releases", release_configured: true, update_status: { ok: true, checkedAt: "fixture-0", localVersion: "1.3.0" } })
+    : c.method === "GET" ? reply({ ...stable, current: "1.3.0", versions: [row("1.3.1", "local"), row("1.3.2", "local", { latest: true }), row("1.3.2", "fork"), row("1.3.2-beta.1", "fork", { channel: "beta" })], lanes: { stable: { version: "1.3.2", hasUpdate: true } } })
+    : c.method === "POST" ? reply({ ok: true, applied: true, localVersion: "1.3.2", needRestart: true })
+    : reply({ ...stable, current: "1.3.0", versions: [row("1.3.1", "local"), row("1.3.2", "local", { latest: true }), row("1.3.2", "fork"), row("1.3.2-beta.1", "fork", { channel: "beta" })], lanes: { stable: { version: "1.3.2", hasUpdate: true } } }));
+  const tree = await mount(h);
+  await click(tree, "检查更新");
+  const select = () => rendererOf(tree).root.findByProps({ "aria-label": "可安装版本" });
+  const options = () => select().findAllByType("option").filter((row) => row.props.value).map((row) => row.props.value);
+  assert.equal(options().length, 3);
+  assert.equal(select().props.value, ["v1.3.2", "1.3.2", "other", "fixture.tgz", "fork"].join("\0"));
+  assert.equal(rendererOf(tree).root.findAllByType("button").find((b) => b.children.join("") === "安装更新").props.disabled, false);
+  await click(tree, "安装更新");
+  assert.deepEqual(h.calls.filter((call) => call.method === "POST"), [{ url: "http://test/dsh-purge/update", method: "POST", body: { op: "apply", ref: "v1.3.2", channel: "stable" } }]);
+  assert(text(tree).includes("更新包已安装"));
+  await unmount(tree);
+});
+test("a live update installed after a successful check retains its success notice across parent renders", async () => {
+  const stable = { channel: "stable", localVersion: "1.3.0", remoteVersion: "1.3.2", hasUpdate: true };
+  const versions = [{ asset: "fixture.tgz", ref: "v1.3.2", version: "1.3.2", channel: "stable", latest: true, source: "fork" }];
+  const h = harness((call) => call.method === "POST"
+    ? reply({ ok: true, applied: true, needRestart: true, localVersion: "1.3.2" })
+    : call.url.endsWith("/community")
+      ? reply({ ok: true, backups: [], release_configured: true, update_status: { ok: true, ...stable } })
+      : reply({ ...stable, versions, lanes: { stable: { hasUpdate: true, version: "1.3.2" } } }));
+  const tree = await mount(h);
+  const before = h.calls.length;
+  await click(tree, "检查更新");
+  assert.equal(h.calls.length, before + 1, "the check button makes the release request");
+  assert(button(tree, "安装更新") && !button(tree, "安装更新").props.disabled);
+  await click(tree, "安装更新");
+  const result = "更新包已安装，请完整退出并重新打开 DSH。";
+  assert(text(tree).includes(result));
+  await act(async () => { rendererOf(tree).update(React.createElement(h.Component)); await flush(); });
+  assert(text(tree).includes(result), "an unrelated parent rerender must keep the result visible");
+  assert.deepEqual(h.calls.filter((call) => call.method === "POST"), [
+    { url: "http://test/dsh-purge/update", method: "POST", body: { op: "apply", ref: "v1.3.2", channel: "stable" } },
+  ]);
+  await unmount(tree);
+});
+test("a failed install reports its own error without showing success", async () => {
+  const install = harness((call) => {
+    if (call.method === "POST") return Promise.reject(new Error("network connection dropped"));
+    return reply(call.url.endsWith("/community")
+      ? { ok: true, backups: [], release_configured: true, update_status: { ok: true, channel: "stable", localVersion: "1.3.0" } }
+      : { ok: true, channel: "stable", current: "1.3.0", localVersion: "1.3.0", remoteVersion: "1.3.2", hasUpdate: true, versions: [{ asset: "fixture.tgz", ref: "v1.3.2", version: "1.3.2", channel: "stable", latest: true, source: "fork" }], lanes: { stable: { hasUpdate: true, version: "1.3.2" } } });
+  });
+  const second = await mount(install);
+  await click(second, "检查更新");
+  let pending;
+  await act(async () => {
+    pending = button(second.tree, "安装更新").props.onClick();
+  });
+  await act(async () => { await pending; await flush(); });
+  assert.deepEqual(install.calls.filter(x => x.method === "POST"), [{ url: "http://test/dsh-purge/update", method: "POST", body: { op: "apply", ref: "v1.3.2", channel: "stable" } }]);
+  assert(text(second).includes("network connection dropped"));
+  assert.equal(button(second, "安装更新").props.disabled, false);
+  assert(!text(second).includes("更新包已安装"));
+  await unmount(second);
+});
 const reply = (body, status = 200) =>
   new Response(JSON.stringify(body), { status });
-function harness(transport, component = "CommunityMaintenance") {
+function harness(transport, component = "CommunityMaintenance", locale = null) {
   const calls = [],
     context = {
       module: { exports: {} },
       exports: {},
-      require,
-      console,
+      require: (id) => id === "react" ? React : id === "react-test-renderer" ? { create, act } : require(id),
       URL,
       AbortController,
       setTimeout,
-      clearTimeout,
-      window: { location: { origin: "http://test" }, confirm: () => true },
+      clearTimeout, process, Buffer, setImmediate,
+      window: { location: { origin: "http://test" }, confirm: () => true, crypto: globalThis.crypto },
       fetch: async (url, init = {}) => {
-        const call = {
-          url: String(url),
-          method: init.method || "GET",
-          body: init.body ? JSON.parse(init.body) : null,
-        };
-        calls.push(call);
-        return transport(call);
+    const call = {
+      url: String(url),
+      method: init.method || init["method"] || "GET",
+      body: init.body ? JSON.parse(init.body) : null,
+    };
+    calls.push(call);
+        const result = await transport(call);
+        // VM-realm Response objects do not expose a readable body in this realm.
+        // Normalize the fixture reply; this path exercises React, not Fetch.
+        if (typeof result?.text === "function") {
+          const text = await result.text();
+          return { ok: result.ok, status: result.status, statusText: result.statusText, headers: result.headers, text: async () => text, json: async () => JSON.parse(text) };
+        }
+        return result;
       },
     };
   context.exports = context.module.exports;
-  vm.runInNewContext(bundle, context);
-  return { Component: context.module.exports[component], calls };
+  // Match the browser: the bundle and its React tree share one realm. The
+  // native fetch stub stays outside so Node's Response remains readable.
+  const client = vm.createContext(context);
+  vm.runInContext(bundle, client);
+  /* traces outside VM */
+  if (locale) context.module.exports.setTranslate((key, args) => (locale[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => args?.[name] ?? _));
+  assert.equal(context.module.exports.maintenanceNotice("update", { applied: false, skipped: "latest", note: "already current" }), "already current");
+  assert.throws(() => context.module.exports.assertMaintenanceResult({ ok: false, errors: ["failed"] }), /failed/);
+  return { Component: context.module.exports[component], calls, tree: null, context };
 }
 const flush = () => new Promise((resolve) => setImmediate(resolve));
-const text = (tree) => JSON.stringify(tree.toJSON());
+const rendererOf = (wrapper) => wrapper.tree || wrapper;
+const text = (wrapper) => JSON.stringify(rendererOf(wrapper).toJSON());
 const button = (tree, label) =>
-  tree.root.findAllByType("button").find((b) => b.children.join("") === label);
+  rendererOf(tree).root.findAllByType("button").find((b) => b.children.join("") === label);
 async function mount(h) {
   let tree;
   await act(async () => {
     tree = create(React.createElement(h.Component));
     await flush();
   });
-  return tree;
+  h.tree = tree;
+  return h;
 }
 async function click(tree, label) {
   await act(async () => {
-    await button(tree, label).props.onClick();
+    assert(button(tree.tree, label), `missing button: ${label}`);
+    await button(tree.tree, label).props.onClick();
     await flush();
   });
 }
 async function unmount(tree) {
-  await act(async () => tree.unmount());
+  if (tree.tree) await act(async () => tree.tree.unmount());
+  tree.tree = null;
 }
 
 test("mount/remount load existing backups and never preselect a rollback target", async () => {
@@ -78,7 +164,7 @@ test("mount/remount load existing backups and never preselect a rollback target"
   let tree = await mount(h);
   assert(text(tree).includes("first"));
   assert.equal(
-    tree.root.findByProps({ "aria-label": "选择回滚备份" }).props.value,
+    rendererOf(tree).root.findByProps({ "aria-label": "选择回滚备份" }).props.value,
     "",
   );
   assert(button(tree, "回滚插件").props.disabled);
@@ -119,45 +205,47 @@ test("loading, read failure and empty backup lists are distinct; refresh recover
 test("HTTP 200 business failure shows the update error and rereads recovery backups without replaying writes", async () => {
   let recovered = false;
   const h = harness((c) => {
-    if (c.method === "GET")
+    if (c.method === "GET" && c.url.endsWith("/community"))
+      return reply({ ok: true, backups: recovered ? [backup("recovery")] : [], release_configured: true, update_status: { ok: true, localVersion: "1.6.3" } });
+    if (c.url.endsWith("/backups"))
       return reply({
         ok: true,
         backups: recovered ? [backup("recovery")] : [],
       });
-    if (c.body.op === "check")
+    if (c.method === "GET" && c.url.endsWith("/update"))
       return reply({
-        ok: true,
-        versions: [
-          { asset: "tgz", ref: "v1.6.4", label: "Purge Community 1.6.4" },
-        ],
+        ok: true, channel: "stable", localVersion: "1.6.3", remoteVersion: "1.6.4",
+        versions: [{ asset: "tgz", ref: "v1.6.4", version: "1.6.4", latest: true, source: "fork", channel: "stable" }],
         hasUpdate: true,
-        remoteVersion: "1.6.4",
+        lanes: { stable: { version: "1.6.4", hasUpdate: true, latestRef: "v1.6.4" } },
       });
     recovered = true;
     return reply({ ok: false, errors: ["CLI not located"] });
   });
   const tree = await mount(h);
   await click(tree, "检查更新");
-  await click(tree, "安装所选版本");
+  await click(tree, "安装更新");
   assert(text(tree).includes("CLI not located"));
+  const recoveredBackups = rendererOf(tree).root.findByProps({ "aria-label": "选择回滚备份" }).findAllByType("option");
+  assert.equal(recoveredBackups.length, 2);
   assert(text(tree).includes("recovery"));
   assert(!text(tree).includes("备份已创建：undefined"));
-  assert.equal(h.calls.filter((c) => c.body?.op === "update").length, 1);
-  assert.equal(
-    tree.root.findByProps({ "aria-label": "选择回滚备份" }).props.value,
-    "",
-  );
-  await unmount(tree);
+  assert.deepEqual(h.calls.filter((c) => c.method === "POST").map((c) => c.body), [{ op: "apply", ref: "v1.6.4", channel: "stable" }]);
+  assert.equal(rendererOf(tree).root.findByProps({ "aria-label": "选择回滚备份" }).props.value, "");
+  await unmount(h);
 });
 test("successful update reports its version and DSH process restart, not a backup notice", async () => {
   const h = harness((c) =>
-    c.method === "GET"
-      ? reply({ ok: true, backups: [] })
-      : c.body.op === "check"
+      c.method === "GET" && c.url.endsWith("/community")
+        ? reply({ ok: true, backups: [], release_configured: true, update_status: { ok: true, localVersion: "1.6.3", hasUpdate: false } })
+        : c.method === "GET" && c.url.endsWith("/update")
         ? reply({
-            ok: true,
-            versions: [{ asset: "tgz", ref: "v1.6.4", label: "1.6.4" }],
+            ok: true, channel: "stable", localVersion: "1.6.3", remoteVersion: "1.6.4", hasUpdate: true,
+            versions: [{ asset: "tgz", ref: "v1.6.4", version: "1.6.4", latest: true, source: "fork", label: "1.6.4" }],
+            lanes: { stable: { latestRef: "v1.6.4", version: "1.6.4", hasUpdate: true } },
           })
+        : c.method === "GET"
+          ? reply({ ok: true, backups: [] })
         : reply({
             ok: true,
             applied: true,
@@ -167,11 +255,22 @@ test("successful update reports its version and DSH process restart, not a backu
   );
   const tree = await mount(h);
   await click(tree, "检查更新");
-  await click(tree, "安装所选版本");
-  assert(text(tree).includes("插件已安装：1.6.4"));
-  assert(text(tree).includes("仅刷新浏览器不会加载新版后端"));
+  await click(tree, "安装更新");
+  assert(text(tree).includes("更新包已安装，请完整退出并重新打开 DSH。"));
+  assert(button(tree, "安装更新").props.disabled);
   assert(!text(tree).includes("备份已创建："));
-  await unmount(tree);
+  await unmount(h);
+});
+test("backup refresh keeps only confirmed backups and requires an explicit rollback selection", async () => {
+  const h = harness((call) => call.method === "GET" && call.url.endsWith("/community")
+    ? reply({ ok: true, backups: [], release_configured: true })
+    : call.method === "GET" && call.url.endsWith("/backups") ? reply({ ok: true, backups: [backup("retained")] }) : reply({ ok: true }));
+  const tree = await mount(h);
+  assert(text(tree).includes("刷新备份列表"));
+  assert.equal(rendererOf(tree).root.findByProps({ "aria-label": "选择回滚备份" }).props.value, "");
+  assert.equal(button(tree, "回滚插件").props.disabled, true);
+  assert(!h.calls.some((call) => call.method === "POST"));
+  await unmount(h);
 });
 test("no-op, backup success and partial update failure keep their own result semantics", async () => {
   const h = harness((c) =>
@@ -202,10 +301,10 @@ test("no-op, backup success and partial update failure keep their own result sem
   );
   assert.throws(
     () =>
-      assertMaintenanceResult({
-        ok: false,
-        applied: true,
-        error: "one target failed",
+    assertMaintenanceResult({
+      ok: false,
+      applied: true,
+      error: "one target failed",
       }),
     /部分目标已更新/,
   );
@@ -249,35 +348,35 @@ test("update switches save separate preferences without invoking install or rest
   const tree = await mount(h);
   assert(text(tree).includes("等待你手动重启"));
   await act(async () => {
-    await tree.root
+    await rendererOf(tree).root
       .findByProps({ "aria-label": "自动安装更新" })
       .props.onChange({ target: { checked: true } });
     await flush();
   });
   assert.equal(h.calls.at(-1).body.value.autoInstall, true);
   assert.equal(
-    tree.root.findByProps({ "aria-label": "自动检查更新" }).props.checked,
+    rendererOf(tree).root.findByProps({ "aria-label": "自动检查更新" }).props.checked,
     true,
   );
   await act(async () => {
-    await tree.root
+    await rendererOf(tree).root
       .findByProps({ "aria-label": "自动检查更新" })
       .props.onChange({ target: { checked: false } });
     await flush();
   });
   assert.equal(
-    tree.root.findByProps({ "aria-label": "自动安装更新" }).props.checked,
+    rendererOf(tree).root.findByProps({ "aria-label": "自动安装更新" }).props.checked,
     true,
   );
   assert.equal(
-    tree.root.findByProps({ "aria-label": "更新检查间隔" }).props.disabled,
+    rendererOf(tree).root.findByProps({ "aria-label": "更新检查间隔" }).props.disabled,
     true,
   );
   assert(
     h.calls.every((c) => c.method === "GET" || c.body.op === "preferences"),
   );
   await act(async () => {
-    tree.root
+    rendererOf(tree).root
       .findByProps({ "aria-label": "自动安装更新（查看说明）" })
       .props.onMouseEnter();
   });
@@ -333,7 +432,7 @@ test("selfcheck inferred and unknown values show warning labels and explanation 
 test("cached releases and failed fallbacks are visible instead of claiming latest", async () => {
   for (const failed of [false, true]) {
     const h = harness((c) =>
-      c.method === "GET"
+      c.method === "GET" && c.url.endsWith("/dsh-purge/community")
         ? reply({ ok: true, backups: [] })
         : reply(
             failed
@@ -410,6 +509,7 @@ test("saving a token does not erase masked proxy credentials or auto-update pref
   );
   let tree,
     saved = false;
+  const fixture = { Component: h.Component, calls: h.calls };
   await act(async () => {
     tree = create(
       React.createElement(h.Component, {
@@ -425,14 +525,15 @@ test("saving a token does not erase masked proxy credentials or auto-update pref
       }),
     );
   });
-  const field = tree.root
+  const field = rendererOf(tree).root
     .findAllByType("input")
     .find((n) => n.props.type === "password");
   assert.equal(field.props.value, "");
   await act(async () =>
     field.props.onChange({ target: { value: "fixture-token" } }),
   );
-  await click(tree, "保存");
+  await click({ tree }, "保存");
+  await unmount({ tree });
   assert(saved);
   assert.equal(h.calls.length, 1);
   assert.deepEqual(h.calls[0].body, {

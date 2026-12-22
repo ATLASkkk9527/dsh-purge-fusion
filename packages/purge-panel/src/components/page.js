@@ -1,7 +1,7 @@
 // Full-page shell for the left sidebar entry. Replaces the old right-sidebar
 // drawer: same components, but laid out like a DSH settings page (host font,
 // host tokens, one column, explanations in "?" tips instead of paragraphs).
-import { h, useState, useEffect, useCallback } from "../shared/react.js";
+import { h, useState, useEffect, useCallback, useRef } from "../shared/react.js";
 import { PURGE_CSS, NATIVE_CSS, PAGE_CSS, GLASS_CSS } from "../styles/index.js";
 import { useT } from "../shared/locale.js";
 import { healthSummary } from "../shared/health-summary.js";
@@ -318,6 +318,7 @@ function HealthCard({ health, refusal, onOpenProbe, onRepairRuntime, runtimeBusy
 export function PurgePage() {
   const t = useT();
   const [tab, setTab] = useState("status");
+  const [shellPage, setShellPage] = useState("status");
   const [visited, setVisited] = useState({ status: true });
   const [info, setInfo] = useState(null);
   const [health, setHealth] = useState(null);
@@ -338,7 +339,8 @@ export function PurgePage() {
   }, []);
   const select = (id) => {
     setTab(id);
-    setVisited((v) => Object.assign({}, v, { [id]: true }));
+    if (id === "status" || id === "prompt" || id === "more") setShellPage(id);
+    setVisited((v) => (v[id] ? v : { ...v, [id]: true }));
   };
   const loadInfo = () =>
     apiJson("/dsh-purge/status")
@@ -449,7 +451,6 @@ export function PurgePage() {
             key: id,
             type: "button",
             role: "tab",
-            "aria-selected": tab === id ? "true" : "false",
             className: tab === id ? "is-on" : "",
             onClick: () => select(id),
           },
@@ -459,18 +460,18 @@ export function PurgePage() {
     ),
     h(
       "div",
-      { className: "dshpp-page-body" },
+      { className: "dshpp-page-body", role: "tabpanel", "aria-label": TABS.find(([id]) => id === tab)?.[1] },
       h(
         "div",
         { hidden: tab !== "status", className: "dshpp-sec" },
-        h(PurgifySection, { page: "status", onStatus: mergeInfo }),
+        __COMMUNITY__ ? h(PurgifySection, { page: shellPage, onStatus: mergeInfo }) : null,
         h(StatusExtras),
-        h(CommunityMaintenance),
+        __COMMUNITY__ ? h("section", { "aria-label": "更新与备份", className: "dshpp-sec dshpp-update-section" }, h(CommunityMaintenance)) : null,
       ),
       h(
         "div",
         { hidden: tab !== "prompt", className: "dshpp-sec" },
-        visited.prompt ? h(PurgifySection, { page: "prompt" }) : null,
+        !__COMMUNITY__ && visited.prompt ? h(PurgifySection, { page: "prompt" }) : null,
       ),
       h(
         "div",
@@ -490,7 +491,7 @@ export function PurgePage() {
       h(
         "div",
         { hidden: tab !== "more", className: "dshpp-sec" },
-        visited.more ? h(PurgifySection, { page: "more" }) : null,
+        !__COMMUNITY__ && visited.more ? h(PurgifySection, { page: "more" }) : null,
       ),
       tab === "drill"
         ? h(

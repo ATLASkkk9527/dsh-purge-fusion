@@ -8,6 +8,7 @@ import {
 import { apiJson } from "../api/client.js";
 import { useT } from "../shared/locale.js";
 import { Btn, HelpTip } from "./primitives.js";
+import { UpdateControls } from "./update-controls.js";
 /**
  * 词条未注册时 t() 会原样返回 key；这里兜一层中文，
  * 免得面板上出现「updch.open」这种字样。
@@ -384,7 +385,7 @@ export function UpdatePreferences({
           disabled: saving || !value.autoCheck,
           onChange: (e) => save({ intervalHours: Number(e.target.value) }),
         },
-        [...new Set([1, 6, 12, 24, value.intervalHours])]
+        [...new Set([1, 6, 12, 24, value.intervalHours].filter((h) => Number.isFinite(h) && h > 0))]
           .sort((a, b) => a - b)
           .map((v) => h("option", { key: v, value: v }, `每 ${v} 小时`)),
       ),
@@ -435,7 +436,7 @@ export function UpdatePreferences({
           : !value.autoCheck
             ? "自动检查已关闭，自动安装暂停。"
             : status.checkedAt
-              ? `上次检查：${new Date(status.checkedAt).toLocaleString()}${status.hasUpdate ? ` · 可用版本 ${status.availableVersion}` : ""}`
+              ? `上次检查：${new Date(status.checkedAt).toLocaleString()}${(status.hasUpdate || status.lanes?.stable?.hasUpdate) ? ` · 可用版本 ${status.lanes?.stable?.version || status.availableVersion || "待确认"}` : status.ok === false && !status.error ? " · 状态待核对" : ""}`
               : "启动后自动检查；安装后仅提示手动重启。",
     ),
     status.reconciliationError
@@ -631,11 +632,11 @@ export function UpdateChannelDialog({ value, onClose, onSaved }) {
 
 export function CommunityMaintenance() {
   const [value, setValue] = useState(null),
-    [notice, setNotice] = useState(""),
+    [notice, setNotice] = useState(null),
     [busy, setBusy] = useState(false),
-    [selected, setSelected] = useState(""),
-    [releases, setReleases] = useState(null),
-    [release, setRelease] = useState("");
+    [selected, setSelected] = useState("");
+  const selectedRef = useRef("");
+  selectedRef.current = selected;
   const [listState, setListState] = useState("loading"),
     [listError, setListError] = useState("");
   const [channelOpen, setChannelOpen] = useState(false);
@@ -643,6 +644,17 @@ export function CommunityMaintenance() {
   const mounted = useRef(false),
     generation = useRef(0),
     running = useRef(false);
+  const needsCheck = useCallback(() => {
+    if (running.current) return false;
+    running.current = true;
+    setBusy(true);
+    setNotice(null);
+    return true;
+  }, []);
+  const releaseCheck = useCallback(() => {
+    running.current = false;
+    if (mounted.current) setBusy(false);
+  }, []);
   const load = useCallback(async (announce = false) => {
     const request = ++generation.current;
     setListState("loading");
@@ -652,14 +664,10 @@ export function CommunityMaintenance() {
       assertMaintenanceResult(result);
       if (!Array.isArray(result.backups)) throw new Error("备份列表响应无效");
       if (!mounted.current || request !== generation.current) return;
-      setValue(result);
-      setSelected((current) =>
-        result.backups.some((b) => b.id === current) ? current : "",
-      );
+      setValue((current) => current?.update_status ? { ...result, update_status: current.update_status } : result);
+      setSelected((selected) => result.backups.some((b) => b.id === selected) ? selected : "");
       setListState("ready");
-      if (announce === true) {
-        setNotice(`备份列表已刷新：共 ${result.backups.length} 个备份`);
-      }
+      if (announce === true) return setNotice({kind:"ok",text:`备份列表已刷新：共 ${result.backups.length} 个备份`});
     } catch (e) {
       if (!mounted.current || request !== generation.current) return;
       setListError(e.message);
@@ -674,8 +682,8 @@ export function CommunityMaintenance() {
       generation.current++;
     };
   }, [load]);
-  async function run(op) {
-    if (running.current) return;
+  async function run(op, item) {
+    if (running.current || (op === "rollback" && !selectedRef.current)) return;
     if (
       op === "rollback" &&
       !window.confirm(
@@ -692,67 +700,55 @@ export function CommunityMaintenance() {
       return;
     running.current = true;
     setBusy(true);
-    setNotice("处理中…");
+    setNotice({kind:"neutral", text:"处理中…"});
     try {
       const r = await apiJson("/dsh-purge/community", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ op, id: selected, ref: release }),
+        body: JSON.stringify({ op, id: selectedRef.current, ref: item?.ref}),
       });
       assertMaintenanceResult(r);
       if (!mounted.current) return;
-      if (op === "check") {
-        if (!Array.isArray(r.versions)) throw new Error("发行列表响应无效");
-        setReleases(r.versions.filter((v) => v.asset));
-        setRelease(r.versions.find((v) => v.asset)?.ref || "");
-        setNotice(
-          r.degraded
-            ? `${r.degraded}；${r.stale ? "当前显示缓存列表，请稍后重试" : "已显示备用列表"}`
-            : r.error
-              ? `检查更新失败：${r.error}`
-              : r.hasUpdate
-                ? `发现新版本 ${r.remoteVersion}`
-                : "当前已是最新正式版",
-        );
-      } else {
-        setNotice(maintenanceNotice(op, r));
-      }
+      if (op === "update") {
+        if (r.applied === false && !r.skipped && !r.note) throw new Error("更新未应用到当前安装，请查看更新记录。");
+        setNotice({kind:r.appliedToRunningInstall === false || r.cleanup_warnings?.length ? "warning" : r.applied === false || r.skipped ? "error" : "ok", text:maintenanceNotice(op, r) + (r.warning ? ` ${r.warning}` : "")});
+      } else if (op !== "check") setNotice({kind:"ok", text:maintenanceNotice(op, r)});
     } catch (e) {
-      if (mounted.current)
-        setNotice(
+      if (mounted.current) {
+        setNotice({kind:"error", text:
           e.message === "timeout"
             ? "维护请求超时，操作可能仍在执行；请先刷新状态，勿重复提交。"
-            : e.message,
-        );
-    } finally {
-      // A failed write may already have created a recovery snapshot. Read once;
-      // never replay the mutation to discover whether it succeeded.
-      if (op !== "check" && mounted.current) await load();
-      running.current = false;
-      if (mounted.current) setBusy(false);
+            : e.message});
+      }
     }
+    // Keep recovery tied to a settled mutation. An error result thrown from
+    // try would skip the finally read. Never replay the mutation to discover
+    // whether it succeeded; reload its backup list at most once per action.
+    if (mounted.current && op !== "check") await load();
+    if (!mounted.current) return;
+    running.current = false;
+    if (mounted.current) setBusy(false);
   }
   return h(
     "section",
     { className: "dshpp-panel", "aria-label": "插件维护" },
-    h("h3", null, "维护：更新与本机备份"),
+    h("h3", null, "更新与备份"),
     // 通道现状摘要：代理是否直连、密钥是否已配置（密钥明文永不回显）。
     // 入口按钮不在这里，它跟「自动检查更新」放在同一行。
     value
       ? h(
           "p",
           { className: "dshpp-hint" },
-          (value.update_preferences?.proxyUrl
+          (value.local_feed
+            ? "当前优先使用离线更新源。"
+            : value.update_preferences?.proxyUrl
             ? tr("updch.state.proxy", "更新通道代理：") +
               value.update_preferences.proxyUrl
             : tr("updch.state.direct", "更新通道：继承环境或系统代理")) +
             " · " +
             (value.update_preferences?.hasGithubToken
               ? tr("updch.state.token.on", "GitHub 密钥已配置")
-              : tr("updch.state.token.off", "未配置 GitHub 密钥")) +
-            (value.local_feed
-              ? " · " + tr("updch.state.local", "本地更新源：") + value.local_feed
-              : ""),
+              : tr("updch.state.token.off", "未配置 GitHub 密钥")),
         )
       : null,
     h(UpdatePreferences, {
@@ -762,38 +758,93 @@ export function CommunityMaintenance() {
         setValue((current) => ({ ...current, update_preferences: next })),
       onOpenChannel: () => setChannelOpen(true),
     }),
+    h(UpdateControls, {
+      info: (value?.update_status?.ok || (value?.update_status?.channel && !value.update_status.reconciliationError) || value?.update_status?.hasUpdate === true || value?.update_status?.runningVersion || value?.update_status?.availableVersion) ? {
+        ...value.update_status,
+        localVersion: value.update_status.localVersion || value.update_status.runningVersion || value.version,
+        configured: value.release_configured,
+        localFeed: Boolean(value.local_feed),
+        localFeedPath: value.local_feed,
+      } : value ? { configured: value.release_configured, localFeed: Boolean(value.local_feed), localFeedPath: value.local_feed } : null,
+      busy,
+      onCheckedStart: needsCheck,
+      onCheckedEnd: releaseCheck,
+      onChecked: (result) => {
+        if (!mounted.current) return;
+        setNotice(null);
+        setValue(current => current ? { ...current, update_status: { ...current.update_status, ...result } } : current);
+      },
+      onInstall: async (item) => {
+        let result;
+        try {
+          result = await apiJson("/dsh-purge/update", {
+            method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ op: "apply", ref: item.ref, channel: "stable" }),
+          });
+        } catch (error) {
+          // Let the read settle before enabling another mutation; the caller
+          // reports the original install failure, not a recovery read error.
+          if (mounted.current) await load().catch(readError => { if (mounted.current) setListError(readError.message); });
+          throw error;
+        }
+        if (result?.ok === false || (result?.applied === false && !result?.skipped && !result?.note)) {
+          const error = new Error(result?.error || result?.errors?.join("；") || "更新包没有安装完成");
+          if (mounted.current) await load().catch(readError => { if (mounted.current) setListError(readError.message); });
+          throw error;
+        }
+        if (!mounted.current) return result;
+        await load().catch(readError => { if (mounted.current) setListError(readError.message); });
+        if (!mounted.current) return result;
+        if (result?.applied) {
+          setValue(current => current ? {...current, update_status:{...current.update_status,...result}} : current);
+          setNotice({kind:result.warning || result.appliedToRunningInstall === false || result.cleanup_warnings?.length ? "warning" : "ok", text:`更新包已安装${result.localVersion ? "：v" + result.localVersion : ""}。请完整退出并重新打开 DSH。` + (result.error ? ` ${result.error}` : "")});
+        }
+        return result;
+      },
+      onChannel: async (channel) => {
+        if (!needsCheck()) return { ok: false, error: "已有更新操作正在进行，请稍后再试。" };
+        try {
+          const r = await apiJson("/dsh-purge/update", {
+            method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ op: "channel", channel }),
+          });
+          if (r?.ok === false) throw new Error(r.error || r.errors?.join("；") || "更新通道没有切换成功");
+          if (mounted.current && r && (r.channel || r.ok === true)) {
+            setValue(current => current ? { ...current, update_status: { ...current.update_status, ok: true, channel: r.channel || channel, error: "" } } : current);
+          }
+          return r;
+        } catch (error) {
+          if (mounted.current && error?.message === "timeout") throw new Error("切换通道超时，请刷新并核对当前通道后再试。");
+          throw error;
+        } finally {
+          releaseCheck();
+        }
+      },
+    }),
     h(
       "div",
-      { className: "dshpp-row" },
+      { className: "dshpp-row dshpp-maintenance-tools" },
       h(Btn, {
-        disabled: busy || value?.release_configured === false,
-        onClick: () => run("check"),
-      }, "检查更新"),
-      h(
-        Btn,
-        {
-          disabled: busy,
-          onClick: async () => {
-            try {
-              const r = await apiJson("/dsh-purge/audit?limit=10");
-              const lines = (r.entries || []).map(
-                (x) =>
-                  `${new Date(x.at).toLocaleString()}  ${x.event}  ${JSON.stringify(
-                    Object.fromEntries(
-                      Object.entries(x).filter(
-                        ([k]) => !["at", "event", "pid"].includes(k),
-                      ),
+        disabled: busy,
+        onClick: async () => {
+          try {
+            const r = await apiJson("/dsh-purge/audit?limit=10");
+            const lines = (r.entries || []).map(
+              (x) =>
+                `${new Date(x.at).toLocaleString()}  ${x.event}  ${JSON.stringify(
+                  Object.fromEntries(
+                    Object.entries(x).filter(
+                      ([k]) => !["at", "event", "pid"].includes(k),
                     ),
-                  )}`,
-              );
-              setNotice(lines.length ? lines.join("\n") : "还没有动作记录");
-            } catch (e) {
-              setNotice(e.message);
-            }
-          },
+                  ),
+                )}`,
+            );
+            setNotice({kind:"neutral", text:lines.length ? lines.join("\n") : "还没有动作记录"});
+          } catch (e) {
+            setNotice({kind:"error",text:e.message});
+          }
         },
-        "最近动作",
-      ),
+      }, "最近动作"),
       value && value.release_configured === false
         ? h(
             "p",
@@ -816,44 +867,8 @@ export function CommunityMaintenance() {
           )
         : null,
     ),
-    releases?.length
-      ? h(
-          "div",
-          { className: "dshpp-row" },
-          h(
-            "select",
-            {
-              "aria-label": "选择社区发行版本",
-              value: release,
-              onChange: (e) => setRelease(e.target.value),
-              disabled: busy,
-            },
-            releases.map((r) =>
-              h("option", { key: r.ref, value: r.ref }, r.label),
-            ),
-          ),
-          h(
-            Btn,
-            { disabled: busy || !release, onClick: () => run("update") },
-            "安装所选版本",
-          ),
-        )
-      : null,
-    h("h3", { style: { marginTop: 20 } }, "本机备份"),
-    h(
-      Btn,
-      { disabled: busy || listState === "loading", onClick: () => load(true) },
-      "刷新备份列表",
-    ),
-    listState === "loading"
-      ? h("p", { role: "status" }, "正在读取备份…")
-      : null,
-    listState === "error"
-      ? h("p", { role: "alert" }, `读取备份失败：${listError}`)
-      : null,
-    listState === "ready" && !value.backups.length
-      ? h("p", { role: "status" }, "暂无备份")
-      : null,
+    h("div", { className: "dshpp-maintenance-separator", role: "presentation" }),
+    h("h3", null, "本机备份"),
     h(
       "div",
       { className: "dshpp-row" },
@@ -875,21 +890,27 @@ export function CommunityMaintenance() {
           ),
         ),
       ),
-      h(
-        Btn,
-        {
-          disabled: busy || !selected || listState !== "ready",
-          onClick: () => run("rollback"),
-        },
-        "回滚插件",
-      ),
+      h(Btn, {
+        disabled: busy || !selected || listState !== "ready",
+        onClick: () => run("rollback"),
+      }, "回滚插件"),
+      h(Btn, { disabled: busy || listState === "loading", onClick: () => load(true) }, "刷新备份列表"),
     ),
+    listState === "loading"
+      ? h("p", { role: "status" }, "正在读取备份…")
+      : null,
+    listState === "error"
+      ? h("p", { role: "alert" }, `读取备份失败：${listError}`)
+      : null,
+    listState === "ready" && !value.backups.length
+      ? h("p", { role: "status" }, "暂无备份")
+      : null,
     h(
       "p",
       { className: "dshpp-hint" },
       "备份只保存在本机。回滚保留当前提示词、规则和其他插件设置；安装或回滚后需要重启 DSH 进程；仅刷新浏览器不会加载新版后端。",
     ),
-    notice ? h("p", { role: "status" }, notice) : null,
+    notice ? h("p", { role: notice.kind === "error" ? "alert" : "status", className: "dshpp-maintenance-notice is-" + notice.kind }, notice.text) : null,
     // 对话框挂在面板内部，靠固定定位脱离容器，不依赖 portal。
     channelOpen && value
       ? h(UpdateChannelDialog, {
@@ -897,9 +918,7 @@ export function CommunityMaintenance() {
           onClose: () => setChannelOpen(false),
           onSaved: (next) => {
             setValue((current) => ({ ...current, update_preferences: next }));
-            setNotice(
-              tr("updch.saved", "更新通道已保存，下一次检查更新即生效。"),
-            );
+            setNotice({kind:"ok", text:tr("updch.saved", "更新通道已保存，下一次检查更新即生效。")});
           },
         })
       : null,

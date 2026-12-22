@@ -1,5 +1,4 @@
-/* Frosted surfaces: translucent light, a fine rim, and an opaque-enough reading plane.
-   Use the host's palette; no remote font, image, request, or layout dependency. */
+/* Shared visual tokens for the full page and the embedded settings view. */
 :is(.dshpp-page.dshpp-frosted, .dshpp-root.dshpp-frosted) {
   --dshpp-glass-sheen: color-mix(
     in srgb,
@@ -29,12 +28,15 @@
     --dsw-alias-brand-primary,
     var(--dshpp-edition-accent, #4d6bfe)
   );
+  container-name: dshpp-glass;
+  container-type: inline-size;
   position: relative;
   isolation: isolate;
   color: var(--dshpp-fg);
 }
 :is(.dshpp-page, .dshpp-root).dshpp-frosted {
   --dshpp-fg: var(--dsw-alias-label-primary, var(--dshpp-ink, #1a1916));
+  --dshpp-ink: var(--dshpp-fg);
   /* Hosts may pin a light desktop theme while the OS/engine color scheme is dark. */
   --dshpp-mute: var(
     --dsw-alias-label-secondary,
@@ -51,6 +53,9 @@
   --dshpp-line: var(--dshpp-glass-rim);
   overflow-x: hidden;
 }
+:is(.dshpp-page, .dshpp-root).dshpp-frosted::after {
+  display: none;
+}
 .dshpp-page.dshpp-frosted {
   background: transparent;
   scrollbar-color: color-mix(in srgb, var(--dshpp-fg) 24%, transparent)
@@ -65,22 +70,21 @@
   pointer-events: none;
   position: absolute;
   z-index: -1;
-  width: 520px;
-  height: 520px;
+  inset: 0;
   border-radius: 50%;
   filter: blur(50px);
   opacity: 0.16;
 }
 .dshpp-page.dshpp-frosted::before,
 .dshpp-root.dshpp-frosted::before {
-  top: -250px;
-  right: -110px;
-  background: var(--dshpp-accent);
+  background: radial-gradient(
+    ellipse at 60% 40%,
+    var(--dshpp-accent),
+    transparent 66%
+  );
 }
 .dshpp-page.dshpp-frosted::after,
 .dshpp-root.dshpp-frosted::after {
-  top: 38%;
-  left: -280px;
   background: color-mix(
     in srgb,
     var(--dshpp-accent) 68%,
@@ -112,6 +116,22 @@
 :is(.dshpp-page, .dshpp-root).dshpp-frosted
   :is(.dshpp-page-head, .dshpp-native-head) {
   margin: 28px 28px 0;
+}
+.dshpp-page.dshpp-frosted .dshpp-page-head {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.dshpp-page.dshpp-frosted .dshpp-strip {
+  margin-inline: 24px;
+}
+:is(.dshpp-page, .dshpp-root).dshpp-frosted
+  :is(.dshpp-page-head, .dshpp-native-head) h1 {
+  color: var(--dshpp-fg);
+}
+.dshpp-root.dshpp-frosted .dshpp-native-head h2 {
+  color: var(--dshpp-fg);
+  font-size: 28px;
+  text-shadow: none;
 }
 .dshpp-page.dshpp-frosted .dshpp-page-head {
   align-items: flex-start;
@@ -203,11 +223,183 @@
     transparent;
   scrollbar-width: thin;
 }
+.dshpp-page.dshpp-frosted .dshpp-page-tabs button.is-on,
+.dshpp-root.dshpp-frosted .dshpp-native-nav button.is-on {
+  color: var(--dshpp-fg);
+  border-color: var(--dshpp-glass-rim);
+  background: var(--dshpp-glass-face);
+  box-shadow: inset 0 1px 0 var(--dshpp-glass-sheen);
+  font-weight: 650;
+}
 .dshpp-root.dshpp-frosted .dshpp-native-nav {
   margin: 5px 16px 0;
 }
 :is(.dshpp-page, .dshpp-root).dshpp-frosted summary {
   color: var(--dshpp-fg);
+}
+:is(.dshpp-page, .dshpp-root).dshpp-frosted :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--dshpp-fg);
+  letter-spacing: -0.015em;
+}
+:is(.dshpp-page, .dshpp-root).dshpp-frosted :is(p, small) {
+  line-height: 1.65;
+}
+:is(.dshpp-page, .dshpp-root).dshpp-frosted .dshpp-hint {
+  color: var(--dshpp-mute);
+}
+:is(.dshpp-page, .dshpp-root).dshpp-frosted :is(.dshpp-panel, .dshpp-card) {
+  border: 1px solid var(--dshpp-glass-rim);
+  border-radius: var(--dshpp-glass-radius);
+  box-shadow: var(--dshpp-glass-shadow), inset 0 1px 0 var(--dshpp-glass-sheen);
+}
+/* One row of controls, shared by full page and embedded plugin settings. */
+.dshpp-update-center {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 12px;
+}
+.dshpp-update-version {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: baseline;
+  margin: 0;
+  color: var(--dshpp-mute, #716e65);
+  font-size: 12px;
+}
+.dshpp-update-version b {
+  color: var(--dshpp-fg, #252421);
+  font-size: 18px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.dshpp-update-controls {
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dshpp-maintenance-tools { flex-wrap: wrap; }
+@media (max-width: 400px) {
+  .dshpp-page.dshpp-frosted:has(.dshpp-page-tabs) {
+    padding-inline: 9px;
+  }
+  .dshpp-page.dshpp-frosted:has(.dshpp-page-tabs) .dshpp-maintenance-tools > button {
+    flex-basis: 100%;
+  }
+}
+.dshpp-frosted :is(.dshpp-update-controls, .dshpp-maintenance-tools) { min-width: 0; max-width: 100%; }
+.dshpp-update-picker {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.dshpp-update-picker > span {
+  white-space: nowrap;
+  color: var(--dshpp-mute, #716e65);
+  font-size: 12px;
+}
+.dshpp-frosted .dshpp-update-picker .dshpp-ver {
+  display: block;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+}
+.dshpp-update-controls .dshpp-btn {
+  min-height: 36px;
+  white-space: nowrap;
+}
+.dshpp-update-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--dshpp-mute, #716e65);
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.dshpp-update-meta:empty {
+  display: none;
+}
+.dshpp-update-notice {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-line;
+  color: var(--dshpp-mute, #716e65);
+  overflow-wrap: anywhere;
+}
+.dshpp-update-notice.is-error {
+  color: #9a3434;
+}
+.dshpp-update-notice.is-ok {
+  color: #21694a;
+}
+.dshpp-update-notice.is-warning {
+  color: #805312;
+}
+.dshpp-maintenance-notice { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: 12px; color: var(--dshpp-mute); }
+.dshpp-maintenance-notice.is-error { color: var(--dshpp-bad, #9a3434); }
+.dshpp-maintenance-notice.is-warning { color: var(--dshpp-warn, #805312); }
+[data-theme="dusk"] .dshpp-update-notice.is-error {
+  color: #ffb9b1;
+}
+[data-theme="dusk"] .dshpp-update-notice.is-ok {
+  color: #a7e3c1;
+}
+.dshpp-page.dshpp-frosted .dshpp-panel:has(.dshpp-update-center) {
+  padding: 22px;
+}
+.dshpp-page.dshpp-frosted .dshpp-maintenance-tools {
+  padding-top: 12px;
+  border-top: 1px solid var(--dshpp-glass-rim);
+}
+.dshpp-page.dshpp-frosted .dshpp-panel :is(select, option) {
+  background: var(--dshpp-bg);
+  color: var(--dshpp-fg);
+}
+.dshpp-page.dshpp-frosted .dshpp-panel select {
+  background: var(--dshpp-glass-well);
+}
+.dshpp-page.dshpp-frosted .dshpp-panel label {
+  line-height: 1.65;
+}
+.dshpp-page.dshpp-frosted .dshpp-panel [role="dialog"] {
+  z-index: 12060;
+}
+.dshpp-page.dshpp-frosted .dshpp-maintenance-separator {
+  margin: 4px 0;
+  border-color: var(--dshpp-glass-rim);
+}
+.dshpp-page.dshpp-frosted .dshpp-panel :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--dshpp-accent);
+}
+.dshpp-page.dshpp-frosted .dshpp-maintenance-tools button,
+.dshpp-page.dshpp-frosted .dshpp-panel > .dshpp-row button {
+  min-height: 36px;
+}
+@media (max-width: 760px) {
+  .dshpp-update-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .dshpp-update-controls > .dshpp-btn {
+    width: 100%;
+  }
+  .dshpp-update-picker {
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-panel:has(.dshpp-update-center) {
+    padding: 16px;
+  }
 }
 :is(.dshpp-page, .dshpp-root).dshpp-frosted
   :is(.dshpp-page-tabs, .dshpp-native-nav)
@@ -235,6 +427,7 @@
   background: color-mix(in srgb, var(--dshpp-fg) 6%, transparent);
 }
 .dshpp-page.dshpp-frosted .dshpp-page-tabs button[aria-selected="true"],
+.dshpp-page.dshpp-frosted .dshpp-page-tabs button.is-on,
 .dshpp-root.dshpp-frosted .dshpp-native-nav button[aria-pressed="true"] {
   color: var(--dshpp-fg);
   border-color: var(--dshpp-glass-rim);
@@ -259,9 +452,132 @@
 }
 .dshpp-root.dshpp-frosted .dshpp-native-content {
   padding: 12px 16px 24px;
+  scrollbar-gutter: auto;
   scrollbar-color: color-mix(in srgb, var(--dshpp-fg) 24%, transparent)
     transparent;
   scrollbar-width: thin;
+}
+.dshpp-root.dshpp-frosted .dshpp-native-content::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: var(--dshpp-glass-radius);
+  background: var(--dshpp-glass-face);
+  box-shadow: inset 0 1px 0 var(--dshpp-glass-sheen);
+  backdrop-filter: blur(22px) saturate(var(--dshpp-glass-saturation));
+  -webkit-backdrop-filter: blur(22px) saturate(var(--dshpp-glass-saturation));
+}
+
+.dshpp-root.dshpp-frosted :is(.dshpp-native-content .dshpp-row, .dshpp-update-controls, .dshpp-maintenance-tools) {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dshpp-root.dshpp-frosted .dshpp-native-content :is(select, button, input) {
+  max-width: 100%;
+}
+.dshpp-native.dshpp-root.dshpp-frosted {
+  min-width: 0;
+}
+.dshpp-frosted :is(.dshpp-native-head, .dshpp-page-head) button:disabled,
+.dshpp-frosted :is(.dshpp-native-content, .dshpp-page) button:disabled {
+  cursor: not-allowed;
+  opacity: 0.68;
+}
+.dshpp-frosted :is(.dshpp-native-content, .dshpp-page)
+  :is(select, button, a, input[type="checkbox"]):focus-visible {
+  outline: 2px solid var(--dshpp-accent);
+  outline-offset: 2px;
+}
+.dshpp-frosted :is(.dshpp-native-content, .dshpp-page)
+  :is(.dshpp-updch-mask, .dshpp-modal-bg) {
+  background: var(--dshpp-vitre-fallback, rgb(16 20 22 / 42%));
+}
+.dshpp-frosted .dshpp-updch-mask [role="dialog"],
+.dshpp-frosted :is(.dshpp-updch-card, .dshpp-modal) {
+  z-index: 12061;
+  color: var(--dshpp-fg);
+  background: var(--dshpp-glass-face);
+}
+.dshpp-frosted .dshpp-updch-card {
+  border: 1px solid var(--dshpp-glass-rim);
+  box-shadow: var(--dshpp-glass-shadow);
+  backdrop-filter: blur(24px) saturate(var(--dshpp-glass-saturation));
+  -webkit-backdrop-filter: blur(24px) saturate(var(--dshpp-glass-saturation));
+}
+.dshpp-root.dshpp-frosted .dshpp-native-content {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
+.dshpp-root.dshpp-frosted .dshpp-native-head,
+.dshpp-root.dshpp-frosted .dshpp-native-nav {
+  position: relative;
+  z-index: 1;
+}
+.dshpp-root.dshpp-frosted .dshpp-native-nav {
+  scrollbar-width: none;
+}
+.dshpp-root.dshpp-frosted .dshpp-native-content select,
+.dshpp-page.dshpp-frosted .dshpp-panel select {
+  min-height: 36px;
+}
+.dshpp-root.dshpp-frosted .dshpp-native-content select {
+  background-color: var(--dshpp-glass-well);
+  color: var(--dshpp-fg);
+  border: 1px solid var(--dshpp-glass-rim);
+  border-radius: 9px;
+  padding: 0 8px;
+}
+.dshpp-root.dshpp-frosted .dshpp-native-content select option,
+.dshpp-page.dshpp-frosted .dshpp-panel select option {
+  background-color: var(--dshpp-bg, #f6f4ef);
+  color: var(--dshpp-fg, #1a1916);
+}
+.dshpp-page.dshpp-frosted .dshpp-page-tabs button.is-on,
+.dshpp-root.dshpp-frosted .dshpp-native-nav button[aria-pressed="true"] {
+  box-shadow: inset 0 1px 0 var(--dshpp-glass-sheen), 0 4px 12px -6px rgb(0 0 0 / 24%);
+}
+.dshpp-frosted .dshpp-updch-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 12060;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(16, 20, 22, 0.38);
+}
+.dshpp-frosted .dshpp-updch-card {
+  max-width: min(480px, 100%);
+  max-height: calc(100dvh - 36px);
+  overflow: auto;
+  border-radius: var(--dshpp-glass-radius);
+  padding: 20px;
+}
+.dshpp-frosted .dshpp-updch-card :is(input, select, textarea) {
+  max-width: 100%;
+  color: var(--dshpp-fg);
+  background: var(--dshpp-glass-well);
+}
+.dshpp-frosted .dshpp-updch-card label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.dshpp-frosted .dshpp-panel > h3 + .dshpp-card {
+  margin-top: 12px;
+}
+.dshpp-frosted .dshpp-native-content .dshpp-panel > .dshpp-row {
+  align-items: center;
+}
+.dshpp-root.dshpp-frosted .dshpp-native-content > * {
+  position: relative;
 }
 /* Main reading surfaces. More opaque than controls, with fine highlight and shade. */
 :is(.dshpp-page, .dshpp-root).dshpp-frosted
@@ -627,10 +943,102 @@
 }
 /* Auto-sized panels start at the screen edge with a breathing gutter. */
 .dshpp-page.dshpp-frosted {
-  padding: 0 0 26px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  gap: 0;
+  padding: 0 24px 26px;
 }
-.dshpp-page.dshpp-frosted .dshpp-page-body {
-  margin: 0 24px;
+.dshpp-page.dshpp-frosted > :is(.dshpp-page-body, .dshpp-page-foot) {
+  min-width: 0;
+  margin-inline: 0;
+}
+.dshpp-page.dshpp-frosted > .dshpp-page-body {
+  flex: 0 0 auto;
+  min-height: auto;
+  height: auto;
+}
+.dshpp-page.dshpp-frosted :is(.dshpp-page-body, .dshpp-page-head, .dshpp-page-tabs) {
+  width: auto;
+  max-width: none;
+  box-sizing: border-box;
+}
+.dshpp-page.dshpp-frosted > .dshpp-page-body > .dshpp-sec {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  height: auto;
+  min-height: min-content;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+  contain: none;
+  gap: 16px;
+}
+.dshpp-page.dshpp-frosted > .dshpp-page-body > .dshpp-sec[hidden] {
+  display: none;
+}
+.dshpp-page.dshpp-frosted .dshpp-page-tabs {
+  max-width: calc(100% - 48px);
+}
+.dshpp-page.dshpp-frosted .dshpp-sec > :is(.dshpp-card, section.dshpp-panel, .dshpp-fold, .dshpp-health-fold) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.dshpp-page.dshpp-frosted .dshpp-page-tabs button {
+  flex: 0 0 auto;
+}
+.dshpp-page.dshpp-frosted .dshpp-sec .dshpp-health-status {
+  white-space: nowrap;
+}
+/* A primary action uses the host's paired fill/ink, including on dark hosts. */
+.dshpp-page.dshpp-frosted :is(.dshpp-btn-primary, .rt .rt-btn-primary) {
+  --dshpp-cta: var(--dsw-alias-button-primary-fill, #4c5e69);
+  --dshpp-cta-ink: var(--dsw-alias-label-primary-foreground, #fffaf3);
+  color: var(--dshpp-cta-ink);
+  background: var(--dshpp-cta);
+  border-color: color-mix(in srgb, var(--dshpp-cta-ink) 22%, var(--dshpp-cta));
+}
+.dshpp-page.dshpp-frosted :is(.dshpp-btn-primary, .rt .rt-btn-primary):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--dshpp-cta) 92%, var(--dshpp-cta-ink));
+  border-color: color-mix(in srgb, var(--dshpp-cta-ink) 38%, var(--dshpp-cta));
+}
+.dshpp-page.dshpp-frosted :is(.dshpp-btn-primary, .rt .rt-btn-primary):disabled {
+  color: var(--dshpp-mute);
+  background: var(--dshpp-glass-well);
+  border-color: var(--dshpp-glass-rim);
+}
+.dshpp-page.dshpp-frosted .dshpp-sec > .dshpp-panel[aria-label="插件维护"] > :is(.dshpp-row, .dshpp-maintenance-tools) {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dshpp-page.dshpp-frosted .dshpp-sec > .dshpp-panel[aria-label="插件维护"] :is(.dshpp-row, .dshpp-maintenance-tools) > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.dshpp-page.dshpp-frosted .dshpp-page-body :is(p, .dshpp-line, .dshpp-health-body) {
+  overflow-wrap: anywhere;
+}
+.dshpp-page.dshpp-frosted .dshpp-update-controls .dshpp-ver {
+  max-width: 100%;
+}
+.dshpp-page .dshpp-maintenance-tools,
+.dshpp-page .dshpp-maintenance-tools > *,
+.dshpp-page .dshpp-sec > .dshpp-card > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.dshpp-page .dshpp-maintenance-tools :is(label, span, div, button) {
+  overflow-wrap: anywhere;
+}
+.dshpp-page .dshpp-maintenance-tools > button,
+.dshpp-page .dshpp-update-controls > .dshpp-btn {
+  flex: 0 1 auto;
+  min-height: 34px;
+  white-space: normal;
 }
 @supports not (
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
@@ -671,19 +1079,30 @@
     display: none;
   }
 }
-@media (max-width: 640px) {
-  .dshpp-page.dshpp-frosted .dshpp-page-body .dshpp-actions {
+/* The sidebar can take the full window width before the viewport shrinks.
+   Follow the actual panel, not just the browser window. */
+@container dshpp-glass (max-width: 640px) {
+.dshpp-page.dshpp-frosted .dshpp-page-body .dshpp-actions {
     position: static;
   }
+  .dshpp-page.dshpp-frosted .dshpp-page-body {
+    padding-inline: 12px;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-page-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-page-tabs > * {
+    flex-shrink: 0;
+    max-width: 100%;
+  }
   .dshpp-frosted
-    :is(.dshpp-page, .dshpp-root.dshpp-frosted)
     .dshpp-page-head
     .dshpp-page-title {
     flex: 1 1 100%;
     min-width: 0;
   }
   .dshpp-frosted
-    :is(.dshpp-page, .dshpp-root.dshpp-frosted)
     .dshpp-page-head
     .dshpp-page-title
     h1 {
@@ -695,29 +1114,28 @@
     ~ :is(.dshpp-btn, .dshpp-icon-btn, button) {
     min-height: 28px;
   }
-  :is(.dshpp-page, .dshpp-root).dshpp-frosted
-    :is(.dshpp-page-head, .dshpp-native-head) {
-    margin: 18px 14px 0;
+  .dshpp-page.dshpp-frosted .dshpp-page-head {
+    margin: 18px 12px 0;
   }
   .dshpp-page.dshpp-frosted .dshpp-strip {
-    margin: 10px 10px 0;
+    margin: 10px 12px 0;
     gap: 8px 12px;
     padding: 10px;
   }
-  :is(.dshpp-page, .dshpp-root).dshpp-frosted
-    :is(.dshpp-page-tabs, .dshpp-native-nav) {
-    margin: 0 10px;
+  .dshpp-page.dshpp-frosted .dshpp-page-tabs {
+    margin: 6px 12px 0;
+    max-width: calc(100% - 24px);
   }
   .dshpp-page.dshpp-frosted .dshpp-page-body {
-    margin: 0 10px;
+    padding-top: 8px;
+    margin-inline: 0;
   }
   .dshpp-root.dshpp-frosted .dshpp-native-content {
     padding: 10px;
   }
   .dshpp-page.dshpp-frosted > .dshpp-warn,
   .dshpp-page.dshpp-frosted > .dshpp-layout-details {
-    margin-left: 12px;
-    margin-right: 12px;
+    margin-inline: 12px;
   }
   .dshpp-page.dshpp-frosted
     :is(.dshpp-card, section.dshpp-panel, .dshpp-surface) {
@@ -728,6 +1146,214 @@
   }
   .dshpp-frosted .dshpp-health-row > b {
     min-width: 0;
+    text-align: left;
+  }
+  .dshpp-frosted .dshpp-health-row > span {
+    max-width: 100%;
+  }
+  .dshpp-frosted .dshpp-panel:has(.dshpp-update-center) {
+    padding: 14px;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-panel > .dshpp-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-panel > .dshpp-row > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-panel > .dshpp-row select {
+    flex: 1 1 180px;
+    width: 100%;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-panel label {
+    overflow-wrap: anywhere;
+  }
+  .dshpp-frosted :is(.dshpp-update-controls, .dshpp-maintenance-tools) > .dshpp-btn {
+    flex: 1 1 100%;
+  }
+  .dshpp-frosted .dshpp-update-picker {
+    flex-basis: 100%;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-maintenance-tools > button {
+    flex: 1 1 auto;
+  }
+  .dshpp-page .dshpp-maintenance-tools {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .dshpp-page .dshpp-maintenance-tools > * {
+    flex-grow: 0;
+  }
+  .dshpp-page .dshpp-page-body .dshpp-health-fold > summary {
+    min-height: 44px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .dshpp-page .dshpp-page-body .dshpp-health-label {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .dshpp-page .dshpp-page-body .dshpp-health-status {
+    flex: 0 1 auto;
+  }
+  .dshpp-frosted .dshpp-update-controls .dshpp-update-picker > span {
+    flex: 0 0 auto;
+    max-width: 100%;
+    font-size: 12px;
+  }
+  .dshpp-frosted .dshpp-update-controls .dshpp-update-picker select {
+    flex: 1 1 140px;
+    width: 0;
+  }
+  .dshpp-frosted .dshpp-page .dshpp-sec > * { min-width: 0; }
+  .dshpp-frosted .dshpp-page-body :is(.dshpp-muted, .dshpp-cwd-path, .dshpp-block) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-page-body :is(.dshpp-sub, .dshpp-row) {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-maintenance-tools .dshpp-row > * {
+    max-width: 100%;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-update-version {
+    justify-content: flex-start;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-page-title > p,
+  .dshpp-page.dshpp-frosted .dshpp-update-picker > span {
+    overflow-wrap: anywhere;
+  }
+  .dshpp-page.dshpp-frosted :is(.dshpp-health-fold, .dshpp-fold) {
+    padding-inline: 12px;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-health-fold > summary {
+    gap: 8px;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-health-fold > summary :is(.dshpp-health-label, .dshpp-health-status) {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-line {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-panel .dshpp-line-main {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-maintenance-tools {
+    align-items: stretch;
+  }
+}
+/* One column and one action size for every frosted page.
+   Keep the shared announcement, health fold, tab rail and page body on the
+   same rails. The health disclosure is a peer of the body, not a child. */
+.dshpp-page.dshpp-frosted {
+  --dshpp-page-rail: 24px;
+  --dshpp-action-height: 36px;
+  --dshpp-action-size: 13px;
+  --dshpp-action-gap: 8px;
+}
+.dshpp-page.dshpp-frosted > :is(.dshpp-page-head, .dshpp-strip, .dshpp-page-tabs, .dshpp-page-body, .dshpp-warn, .dshpp-layout-details, .dshpp-health-fold, .dshpp-page-foot) {
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  margin-inline: var(--dshpp-page-rail);
+}
+.dshpp-page.dshpp-frosted > :is(.dshpp-page-head, .dshpp-strip, .dshpp-page-tabs, .dshpp-page-body, .dshpp-warn, .dshpp-layout-details, .dshpp-health-fold) {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+.dshpp-page.dshpp-frosted > :is(.dshpp-strip, .dshpp-page-tabs) {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.dshpp-page.dshpp-frosted > .dshpp-page-body {
+  width: auto;
+  max-width: none;
+  padding-inline: 0;
+}
+.dshpp-page.dshpp-frosted > .dshpp-page-body > .dshpp-sec {
+  gap: 12px;
+}
+.dshpp-page.dshpp-frosted > .dshpp-page-body > .dshpp-sec:not([hidden]):last-child {
+  padding-bottom: 12px;
+}
+.dshpp-page.dshpp-frosted .dshpp-maintenance-separator {
+  margin-block: 16px;
+}
+.dshpp-page.dshpp-frosted .dshpp-maintenance-tools,
+.dshpp-page.dshpp-frosted .dshpp-update-controls,
+.dshpp-page.dshpp-frosted .dshpp-panel > .dshpp-row,
+.dshpp-page.dshpp-frosted .dshpp-actions,
+.dshpp-page.dshpp-frosted > .dshpp-health-fold > summary {
+  gap: var(--dshpp-action-gap);
+}
+.dshpp-page.dshpp-frosted .dshpp-btn:not(.dshpp-icon-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--dshpp-action-height);
+  padding: 0 14px;
+  font-size: var(--dshpp-action-size);
+  line-height: 1.25;
+}
+.dshpp-page.dshpp-frosted .dshpp-update-controls .dshpp-update-picker {
+  min-width: 0;
+}
+.dshpp-page.dshpp-frosted .dshpp-btn.dshpp-btn-solid-danger {
+  color: #fff;
+  border-color: var(--dshpp-solid-danger);
+}
+.dshpp-page.dshpp-frosted .dshpp-btn.dshpp-btn-solid-danger:hover:not(:disabled) {
+  color: #fff;
+  border-color: var(--dshpp-solid-danger-hover);
+}
+.dshpp-page.dshpp-frosted .dshpp-update-controls .dshpp-ver {
+  height: var(--dshpp-action-height);
+  min-height: var(--dshpp-action-height);
+}
+.dshpp-page.dshpp-frosted .dshpp-maintenance-tools > button {
+  white-space: nowrap;
+}
+@container dshpp-glass (max-width: 640px) {
+  .dshpp-page.dshpp-frosted {
+    --dshpp-page-rail: 12px;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-panel > :is(.dshpp-row, .dshpp-update-controls),
+  .dshpp-page.dshpp-frosted .dshpp-maintenance-tools {
+    align-items: stretch;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-update-picker,
+  .dshpp-page.dshpp-frosted .dshpp-panel > .dshpp-row > select {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-update-picker > span {
+    flex-basis: auto;
+  }
+  .dshpp-page.dshpp-frosted .dshpp-update-picker select {
+    flex: 1 1 0%;
+    width: 0;
+    height: var(--dshpp-action-height);
+  }
+  .dshpp-page.dshpp-frosted .dshpp-panel > :is(.dshpp-row, .dshpp-update-controls) > .dshpp-btn,
+  .dshpp-page.dshpp-frosted .dshpp-panel > .dshpp-row > select,
+  .dshpp-page.dshpp-frosted .dshpp-maintenance-tools > button {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
   }
 }
 @media (prefers-reduced-motion: reduce) {

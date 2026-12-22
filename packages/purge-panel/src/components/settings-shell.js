@@ -141,7 +141,7 @@ export function SettingsRoot(props = {}) {
       h(
         "div",
         { hidden: !["status", "prompt", "more"].includes(page) },
-        h(PurgifySection, { page, onStatus: setBackendStatus }),
+        h(PurgifySection, { page, onStatus: setBackendStatus, communitySummary: true }),
       ),
       visited.rules
         ? h("div", { hidden: page !== "rules" }, h(RulesSection))

@@ -173,16 +173,23 @@ const body = pageSeat.body;
           resolveGet = r;
         })
       : null;
+  const tab = (text) =>
+    tree.root.findAllByType("button").find((node) => node.props.role === "tab" && node.children.join("") === text);
   await act(async () => {
     tree = create(React.createElement(body));
     await flush();
   });
+  // Prompt/More share the mounted settings editor; status contains the saved
+  // entry's native slot and does not mount the legacy prompt textarea itself.
+  await act(async () => tab("提示词").props.onClick());
+  await flush();
+  assert.equal(tab("提示词").props.className, "is-on");
+  const btn = (text) =>
+    tree.root.findAllByType("button").find((x) => x.children.join("") === text);
   const area = (label) =>
     tree.root
       .findAllByType("textarea")
       .find((x) => x.props["aria-label"] === label);
-  const btn = (text) =>
-    tree.root.findAllByType("button").find((x) => x.children.join("") === text);
   assert.equal(
     area("提示词内容").props.disabled,
     true,
