@@ -9,6 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const packageRoot = path.resolve(root, "..", "..");
 const input = path.join(root, "test", "frosted-fixture.jsx");
 const scratch = await fs.mkdtemp(path.join(os.tmpdir(), "purge-frosted-preview-"));
 const result = await build({
@@ -24,7 +25,7 @@ const result = await build({
   loader: { ".css": "text" },
   define: {
     "process.env.NODE_ENV": '"development"',
-    __PANEL_VERSION__: '"0.28.0"',
+    __PANEL_VERSION__: JSON.stringify(JSON.parse(await fs.readFile(path.join(packageRoot, "package.json"), "utf8")).version),
     __COMMUNITY__: "true",
     __RELEASE_URL__: '""',
     __RELEASES_URL__: '""',
